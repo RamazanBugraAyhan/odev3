@@ -1,0 +1,2237 @@
+ARM GAS  C:\Users\BURA~1\AppData\Local\Temp\ccXPM90S.s 			page 1
+
+
+   1              		.cpu cortex-m3
+   2              		.arch armv7-m
+   3              		.fpu softvfp
+   4              		.eabi_attribute 20, 1
+   5              		.eabi_attribute 21, 1
+   6              		.eabi_attribute 23, 3
+   7              		.eabi_attribute 24, 1
+   8              		.eabi_attribute 25, 1
+   9              		.eabi_attribute 26, 1
+  10              		.eabi_attribute 30, 1
+  11              		.eabi_attribute 34, 1
+  12              		.eabi_attribute 18, 4
+  13              		.file	"main.c"
+  14              		.text
+  15              	.Ltext0:
+  16              		.cfi_sections	.debug_frame
+  17              		.file 1 "Core/Src/main.c"
+  18              		.section	.text.MX_GPIO_Init,"ax",%progbits
+  19              		.align	1
+  20              		.syntax unified
+  21              		.thumb
+  22              		.thumb_func
+  24              	MX_GPIO_Init:
+  25              	.LFB72:
+   1:Core/Src/main.c **** /* USER CODE BEGIN Header */
+   2:Core/Src/main.c **** /**
+   3:Core/Src/main.c ****   ******************************************************************************
+   4:Core/Src/main.c ****   * @file           : main.c
+   5:Core/Src/main.c ****   * @brief          : Main program body
+   6:Core/Src/main.c ****   ******************************************************************************
+   7:Core/Src/main.c ****   */
+   8:Core/Src/main.c **** /* USER CODE END Header */
+   9:Core/Src/main.c **** #include "main.h"
+  10:Core/Src/main.c **** 
+  11:Core/Src/main.c **** /* USER CODE BEGIN Includes */
+  12:Core/Src/main.c **** /* USER CODE END Includes */
+  13:Core/Src/main.c **** 
+  14:Core/Src/main.c **** /* USER CODE BEGIN PTD */
+  15:Core/Src/main.c **** typedef enum { STATE_BLINKING = 0, STATE_OFF } LedState;
+  16:Core/Src/main.c **** /* USER CODE END PTD */
+  17:Core/Src/main.c **** 
+  18:Core/Src/main.c **** /* USER CODE BEGIN PD */
+  19:Core/Src/main.c **** #define BLINK_COUNT_DEFAULT  4u
+  20:Core/Src/main.c **** #define BLINK_COUNT_MIN      4u
+  21:Core/Src/main.c **** #define BLINK_COUNT_MAX      7u
+  22:Core/Src/main.c **** #define OFF_TICKS            10u     /* 5 sn OFF (her TIM2 tick = 500 ms) */
+  23:Core/Src/main.c **** #define FACTORY_RESET_MS     3000u
+  24:Core/Src/main.c **** #define DEBOUNCE_MS          50u
+  25:Core/Src/main.c **** #define FLASH_USER_PAGE      ((uint32_t)0x0800FC00)
+  26:Core/Src/main.c **** #define FLASH_BLINK_ADDR     FLASH_USER_PAGE
+  27:Core/Src/main.c **** /* USER CODE END PD */
+  28:Core/Src/main.c **** 
+  29:Core/Src/main.c **** /* USER CODE BEGIN PM */
+  30:Core/Src/main.c **** /* USER CODE END PM */
+  31:Core/Src/main.c **** 
+  32:Core/Src/main.c **** /* Private variables */
+  33:Core/Src/main.c **** TIM_HandleTypeDef htim2;
+ARM GAS  C:\Users\BURA~1\AppData\Local\Temp\ccXPM90S.s 			page 2
+
+
+  34:Core/Src/main.c **** TIM_HandleTypeDef htim3;
+  35:Core/Src/main.c **** 
+  36:Core/Src/main.c **** /* USER CODE BEGIN PV */
+  37:Core/Src/main.c **** static volatile uint8_t  blink_count = BLINK_COUNT_DEFAULT;
+  38:Core/Src/main.c **** static volatile uint8_t  blink_index = 0;
+  39:Core/Src/main.c **** static volatile LedState led_state   = STATE_BLINKING;
+  40:Core/Src/main.c **** static volatile uint8_t  off_count   = 0;
+  41:Core/Src/main.c **** /* USER CODE END PV */
+  42:Core/Src/main.c **** 
+  43:Core/Src/main.c **** /* Private function prototypes */
+  44:Core/Src/main.c **** void SystemClock_Config(void);
+  45:Core/Src/main.c **** static void MX_GPIO_Init(void);
+  46:Core/Src/main.c **** static void MX_TIM2_Init(void);
+  47:Core/Src/main.c **** static void MX_TIM3_Init(void);
+  48:Core/Src/main.c **** 
+  49:Core/Src/main.c **** /* USER CODE BEGIN PFP */
+  50:Core/Src/main.c **** uint8_t Flash_ReadBlinkCount(void);
+  51:Core/Src/main.c **** void    Flash_WriteBlinkCount(uint8_t value);
+  52:Core/Src/main.c **** void    FactoryReset(void);
+  53:Core/Src/main.c **** /* USER CODE END PFP */
+  54:Core/Src/main.c **** 
+  55:Core/Src/main.c **** /* USER CODE BEGIN 0 */
+  56:Core/Src/main.c **** /* USER CODE END 0 */
+  57:Core/Src/main.c **** 
+  58:Core/Src/main.c **** int main(void)
+  59:Core/Src/main.c **** {
+  60:Core/Src/main.c ****   /* USER CODE BEGIN 1 */
+  61:Core/Src/main.c ****   /* USER CODE END 1 */
+  62:Core/Src/main.c **** 
+  63:Core/Src/main.c ****   HAL_Init();
+  64:Core/Src/main.c **** 
+  65:Core/Src/main.c ****   /* USER CODE BEGIN Init */
+  66:Core/Src/main.c ****   /* USER CODE END Init */
+  67:Core/Src/main.c **** 
+  68:Core/Src/main.c ****   SystemClock_Config();
+  69:Core/Src/main.c **** 
+  70:Core/Src/main.c ****   /* USER CODE BEGIN SysInit */
+  71:Core/Src/main.c ****   /* USER CODE END SysInit */
+  72:Core/Src/main.c **** 
+  73:Core/Src/main.c ****   MX_GPIO_Init();
+  74:Core/Src/main.c ****   MX_TIM2_Init();
+  75:Core/Src/main.c ****   MX_TIM3_Init();
+  76:Core/Src/main.c **** 
+  77:Core/Src/main.c ****   /* USER CODE BEGIN 2 */
+  78:Core/Src/main.c **** 
+  79:Core/Src/main.c ****   /* (e) & (f) Flash'tan blink_count yukle */
+  80:Core/Src/main.c ****   blink_count = Flash_ReadBlinkCount();
+  81:Core/Src/main.c **** 
+  82:Core/Src/main.c ****   /* (g) Fabrika sifirlama: acilista 3 sn buton basili tutulursa */
+  83:Core/Src/main.c ****   {
+  84:Core/Src/main.c ****     uint32_t t_start  = HAL_GetTick();
+  85:Core/Src/main.c ****     uint8_t  btn_held = 1;
+  86:Core/Src/main.c ****     while (HAL_GetTick() - t_start < FACTORY_RESET_MS)
+  87:Core/Src/main.c ****     {
+  88:Core/Src/main.c ****       if (HAL_GPIO_ReadPin(GPIOA, GPIO_PIN_0) == GPIO_PIN_SET)
+  89:Core/Src/main.c ****       {
+  90:Core/Src/main.c ****         btn_held = 0;
+ARM GAS  C:\Users\BURA~1\AppData\Local\Temp\ccXPM90S.s 			page 3
+
+
+  91:Core/Src/main.c ****         break;
+  92:Core/Src/main.c ****       }
+  93:Core/Src/main.c ****     }
+  94:Core/Src/main.c ****     if (btn_held && (HAL_GPIO_ReadPin(GPIOA, GPIO_PIN_0) == GPIO_PIN_RESET))
+  95:Core/Src/main.c ****     {
+  96:Core/Src/main.c ****       FactoryReset();
+  97:Core/Src/main.c ****     }
+  98:Core/Src/main.c ****   }
+  99:Core/Src/main.c **** 
+ 100:Core/Src/main.c ****   /* TIM2 interrupt'i baslat */
+ 101:Core/Src/main.c ****   HAL_TIM_Base_Start_IT(&htim2);
+ 102:Core/Src/main.c **** 
+ 103:Core/Src/main.c ****   /* USER CODE END 2 */
+ 104:Core/Src/main.c **** 
+ 105:Core/Src/main.c ****   /* USER CODE BEGIN WHILE */
+ 106:Core/Src/main.c ****   {
+ 107:Core/Src/main.c ****     uint8_t  btn_prev    = GPIO_PIN_SET;
+ 108:Core/Src/main.c ****     uint32_t btn_down_ms = 0;
+ 109:Core/Src/main.c **** 
+ 110:Core/Src/main.c ****     while (1)
+ 111:Core/Src/main.c ****     {
+ 112:Core/Src/main.c ****       uint8_t btn_cur = HAL_GPIO_ReadPin(GPIOA, GPIO_PIN_0);
+ 113:Core/Src/main.c **** 
+ 114:Core/Src/main.c ****       /* Dusen kenar: butona basildi */
+ 115:Core/Src/main.c ****       if (btn_prev == GPIO_PIN_SET && btn_cur == GPIO_PIN_RESET)
+ 116:Core/Src/main.c ****       {
+ 117:Core/Src/main.c ****         btn_down_ms = HAL_GetTick();
+ 118:Core/Src/main.c ****       }
+ 119:Core/Src/main.c **** 
+ 120:Core/Src/main.c ****       /* Yukselen kenar: buton birakildi */
+ 121:Core/Src/main.c ****       if (btn_prev == GPIO_PIN_RESET && btn_cur == GPIO_PIN_SET)
+ 122:Core/Src/main.c ****       {
+ 123:Core/Src/main.c ****         uint32_t held = HAL_GetTick() - btn_down_ms;
+ 124:Core/Src/main.c ****         if (held >= DEBOUNCE_MS)
+ 125:Core/Src/main.c ****         {
+ 126:Core/Src/main.c ****           /* (d) blink_count dongüsel artis: 4->5->6->7->4->... */
+ 127:Core/Src/main.c ****           uint8_t new_val = (blink_count >= BLINK_COUNT_MAX)
+ 128:Core/Src/main.c ****                               ? BLINK_COUNT_MIN
+ 129:Core/Src/main.c ****                               : (blink_count + 1);
+ 130:Core/Src/main.c ****           blink_count = new_val;
+ 131:Core/Src/main.c **** 
+ 132:Core/Src/main.c ****           /* (e) Degisikligi Flash'a kaydet */
+ 133:Core/Src/main.c ****           Flash_WriteBlinkCount(blink_count);
+ 134:Core/Src/main.c **** 
+ 135:Core/Src/main.c ****           /* Mevcut blink dizisini basa sar */
+ 136:Core/Src/main.c ****           blink_index = 0;
+ 137:Core/Src/main.c ****         }
+ 138:Core/Src/main.c ****       }
+ 139:Core/Src/main.c **** 
+ 140:Core/Src/main.c ****       btn_prev = btn_cur;
+ 141:Core/Src/main.c **** 
+ 142:Core/Src/main.c ****       /* (h) PA1 her zaman LOW */
+ 143:Core/Src/main.c ****       HAL_GPIO_WritePin(GPIOA, GPIO_PIN_1, GPIO_PIN_RESET);
+ 144:Core/Src/main.c **** 
+ 145:Core/Src/main.c ****       HAL_Delay(10);
+ 146:Core/Src/main.c ****     /* USER CODE END WHILE */
+ 147:Core/Src/main.c **** 
+ARM GAS  C:\Users\BURA~1\AppData\Local\Temp\ccXPM90S.s 			page 4
+
+
+ 148:Core/Src/main.c ****     /* USER CODE BEGIN 3 */
+ 149:Core/Src/main.c ****     }
+ 150:Core/Src/main.c ****   }
+ 151:Core/Src/main.c ****   /* USER CODE END 3 */
+ 152:Core/Src/main.c **** }
+ 153:Core/Src/main.c **** 
+ 154:Core/Src/main.c **** /* ============================================================
+ 155:Core/Src/main.c ****  *  SYSTEM CLOCK CONFIG  –  HSE 8 MHz x PLL x9 = 72 MHz
+ 156:Core/Src/main.c ****  * ============================================================ */
+ 157:Core/Src/main.c **** void SystemClock_Config(void)
+ 158:Core/Src/main.c **** {
+ 159:Core/Src/main.c ****   RCC_OscInitTypeDef RCC_OscInitStruct = {0};
+ 160:Core/Src/main.c ****   RCC_ClkInitTypeDef RCC_ClkInitStruct = {0};
+ 161:Core/Src/main.c **** 
+ 162:Core/Src/main.c ****   RCC_OscInitStruct.OscillatorType  = RCC_OSCILLATORTYPE_HSE;
+ 163:Core/Src/main.c ****   RCC_OscInitStruct.HSEState        = RCC_HSE_ON;
+ 164:Core/Src/main.c ****   RCC_OscInitStruct.HSEPredivValue  = RCC_HSE_PREDIV_DIV1;
+ 165:Core/Src/main.c ****   RCC_OscInitStruct.HSIState        = RCC_HSI_ON;
+ 166:Core/Src/main.c ****   RCC_OscInitStruct.PLL.PLLState    = RCC_PLL_ON;
+ 167:Core/Src/main.c ****   RCC_OscInitStruct.PLL.PLLSource   = RCC_PLLSOURCE_HSE;
+ 168:Core/Src/main.c ****   RCC_OscInitStruct.PLL.PLLMUL      = RCC_PLL_MUL9;
+ 169:Core/Src/main.c ****   if (HAL_RCC_OscConfig(&RCC_OscInitStruct) != HAL_OK) { Error_Handler(); }
+ 170:Core/Src/main.c **** 
+ 171:Core/Src/main.c ****   RCC_ClkInitStruct.ClockType      = RCC_CLOCKTYPE_HCLK | RCC_CLOCKTYPE_SYSCLK
+ 172:Core/Src/main.c ****                                    | RCC_CLOCKTYPE_PCLK1 | RCC_CLOCKTYPE_PCLK2;
+ 173:Core/Src/main.c ****   RCC_ClkInitStruct.SYSCLKSource   = RCC_SYSCLKSOURCE_PLLCLK;
+ 174:Core/Src/main.c ****   RCC_ClkInitStruct.AHBCLKDivider  = RCC_SYSCLK_DIV1;
+ 175:Core/Src/main.c ****   RCC_ClkInitStruct.APB1CLKDivider = RCC_HCLK_DIV2;
+ 176:Core/Src/main.c ****   RCC_ClkInitStruct.APB2CLKDivider = RCC_HCLK_DIV1;
+ 177:Core/Src/main.c ****   if (HAL_RCC_ClockConfig(&RCC_ClkInitStruct, FLASH_LATENCY_2) != HAL_OK) { Error_Handler(); }
+ 178:Core/Src/main.c **** }
+ 179:Core/Src/main.c **** 
+ 180:Core/Src/main.c **** /* ============================================================
+ 181:Core/Src/main.c ****  *  TIM2 IRQ CALLBACK  –  (b) & (c)
+ 182:Core/Src/main.c ****  *  Her TIM2 tick = 1 saniye
+ 183:Core/Src/main.c ****  *  Cift tick: LED YAK | Tek tick: LED SÖNDÜR
+ 184:Core/Src/main.c ****  *  blink_count blink sonra 5 sn OFF
+ 185:Core/Src/main.c ****  * ============================================================ */
+ 186:Core/Src/main.c **** /* USER CODE BEGIN 4 */
+ 187:Core/Src/main.c **** void TIM2_IRQHandler(void)
+ 188:Core/Src/main.c **** {
+ 189:Core/Src/main.c ****   HAL_TIM_IRQHandler(&htim2);
+ 190:Core/Src/main.c **** }
+ 191:Core/Src/main.c **** 
+ 192:Core/Src/main.c **** void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim)
+ 193:Core/Src/main.c **** {
+ 194:Core/Src/main.c ****   if (htim->Instance != TIM2) return;
+ 195:Core/Src/main.c **** 
+ 196:Core/Src/main.c ****   if (led_state == STATE_BLINKING)
+ 197:Core/Src/main.c ****   {
+ 198:Core/Src/main.c ****     if ((blink_index % 2) == 0)
+ 199:Core/Src/main.c ****     {
+ 200:Core/Src/main.c ****       /* Blink baslangici: LED YAK (PC13 active-low) */
+ 201:Core/Src/main.c ****       HAL_GPIO_WritePin(GPIOC, GPIO_PIN_13, GPIO_PIN_RESET);
+ 202:Core/Src/main.c ****     }
+ 203:Core/Src/main.c ****     else
+ 204:Core/Src/main.c ****     {
+ARM GAS  C:\Users\BURA~1\AppData\Local\Temp\ccXPM90S.s 			page 5
+
+
+ 205:Core/Src/main.c ****       /* Blink sonu: LED SÖNDÜR */
+ 206:Core/Src/main.c ****       HAL_GPIO_WritePin(GPIOC, GPIO_PIN_13, GPIO_PIN_SET);
+ 207:Core/Src/main.c **** 
+ 208:Core/Src/main.c ****       uint8_t done = (blink_index + 1) / 2;
+ 209:Core/Src/main.c ****       if (done >= blink_count)
+ 210:Core/Src/main.c ****       {
+ 211:Core/Src/main.c ****         /* blink_count blink tamamlandi -> 5 sn OFF moduna gec */
+ 212:Core/Src/main.c ****         led_state   = STATE_OFF;
+ 213:Core/Src/main.c ****         off_count   = 0;
+ 214:Core/Src/main.c ****         blink_index = 0;
+ 215:Core/Src/main.c ****         return;
+ 216:Core/Src/main.c ****       }
+ 217:Core/Src/main.c ****     }
+ 218:Core/Src/main.c ****     blink_index++;
+ 219:Core/Src/main.c ****   }
+ 220:Core/Src/main.c ****   else /* STATE_OFF */
+ 221:Core/Src/main.c ****   {
+ 222:Core/Src/main.c ****     HAL_GPIO_WritePin(GPIOC, GPIO_PIN_13, GPIO_PIN_SET); /* LED kapali tut */
+ 223:Core/Src/main.c ****     off_count++;
+ 224:Core/Src/main.c ****     if (off_count >= OFF_TICKS)
+ 225:Core/Src/main.c ****     {
+ 226:Core/Src/main.c ****       led_state   = STATE_BLINKING;
+ 227:Core/Src/main.c ****       off_count   = 0;
+ 228:Core/Src/main.c ****       blink_index = 0;
+ 229:Core/Src/main.c ****     }
+ 230:Core/Src/main.c ****   }
+ 231:Core/Src/main.c **** }
+ 232:Core/Src/main.c **** 
+ 233:Core/Src/main.c **** /* ============================================================
+ 234:Core/Src/main.c ****  *  FLASH OKUMA  –  (e) & (f)
+ 235:Core/Src/main.c ****  * ============================================================ */
+ 236:Core/Src/main.c **** uint8_t Flash_ReadBlinkCount(void)
+ 237:Core/Src/main.c **** {
+ 238:Core/Src/main.c ****   uint16_t raw = *(__IO uint16_t *)FLASH_BLINK_ADDR;
+ 239:Core/Src/main.c **** 
+ 240:Core/Src/main.c ****   if (raw == 0xFFFF || raw < BLINK_COUNT_MIN || raw > BLINK_COUNT_MAX)
+ 241:Core/Src/main.c ****   {
+ 242:Core/Src/main.c ****     Flash_WriteBlinkCount(BLINK_COUNT_DEFAULT);
+ 243:Core/Src/main.c ****     return BLINK_COUNT_DEFAULT;
+ 244:Core/Src/main.c ****   }
+ 245:Core/Src/main.c ****   return (uint8_t)raw;
+ 246:Core/Src/main.c **** }
+ 247:Core/Src/main.c **** 
+ 248:Core/Src/main.c **** /* ============================================================
+ 249:Core/Src/main.c ****  *  FLASH YAZMA  –  (e)
+ 250:Core/Src/main.c ****  * ============================================================ */
+ 251:Core/Src/main.c **** void Flash_WriteBlinkCount(uint8_t value)
+ 252:Core/Src/main.c **** {
+ 253:Core/Src/main.c ****   uint32_t page_error = 0;
+ 254:Core/Src/main.c ****   FLASH_EraseInitTypeDef erase_cfg;
+ 255:Core/Src/main.c ****   erase_cfg.TypeErase   = FLASH_TYPEERASE_PAGES;
+ 256:Core/Src/main.c ****   erase_cfg.PageAddress = FLASH_USER_PAGE;
+ 257:Core/Src/main.c ****   erase_cfg.NbPages     = 1;
+ 258:Core/Src/main.c **** 
+ 259:Core/Src/main.c ****   __disable_irq();
+ 260:Core/Src/main.c ****   HAL_FLASH_Unlock();
+ 261:Core/Src/main.c ****   HAL_FLASHEx_Erase(&erase_cfg, &page_error);
+ARM GAS  C:\Users\BURA~1\AppData\Local\Temp\ccXPM90S.s 			page 6
+
+
+ 262:Core/Src/main.c ****   HAL_FLASH_Program(FLASH_TYPEPROGRAM_HALFWORD, FLASH_BLINK_ADDR, (uint64_t)value);
+ 263:Core/Src/main.c ****   HAL_FLASH_Lock();
+ 264:Core/Src/main.c ****   __enable_irq();
+ 265:Core/Src/main.c **** }
+ 266:Core/Src/main.c **** 
+ 267:Core/Src/main.c **** /* ============================================================
+ 268:Core/Src/main.c ****  *  FABRIKA SIFIRLAMA  –  (g)
+ 269:Core/Src/main.c ****  * ============================================================ */
+ 270:Core/Src/main.c **** void FactoryReset(void)
+ 271:Core/Src/main.c **** {
+ 272:Core/Src/main.c ****   blink_count = BLINK_COUNT_DEFAULT;
+ 273:Core/Src/main.c ****   Flash_WriteBlinkCount(BLINK_COUNT_DEFAULT);
+ 274:Core/Src/main.c ****   blink_index = 0;
+ 275:Core/Src/main.c ****   led_state   = STATE_BLINKING;
+ 276:Core/Src/main.c ****   off_count   = 0;
+ 277:Core/Src/main.c **** }
+ 278:Core/Src/main.c **** /* USER CODE END 4 */
+ 279:Core/Src/main.c **** 
+ 280:Core/Src/main.c **** /* ============================================================
+ 281:Core/Src/main.c ****  *  GPIO INIT
+ 282:Core/Src/main.c ****  *  PC13 -> LED cikis (active-low)
+ 283:Core/Src/main.c ****  *  PA0  -> Buton girisi, pull-up (aktif dusuk)
+ 284:Core/Src/main.c ****  *  PA1  -> (h) Cikis, daima LOW
+ 285:Core/Src/main.c ****  * ============================================================ */
+ 286:Core/Src/main.c **** static void MX_GPIO_Init(void)
+ 287:Core/Src/main.c **** {
+  26              		.loc 1 287 1 view -0
+  27              		.cfi_startproc
+  28              		@ args = 0, pretend = 0, frame = 32
+  29              		@ frame_needed = 0, uses_anonymous_args = 0
+  30 0000 2DE9F043 		push	{r4, r5, r6, r7, r8, r9, lr}
+  31              	.LCFI0:
+  32              		.cfi_def_cfa_offset 28
+  33              		.cfi_offset 4, -28
+  34              		.cfi_offset 5, -24
+  35              		.cfi_offset 6, -20
+  36              		.cfi_offset 7, -16
+  37              		.cfi_offset 8, -12
+  38              		.cfi_offset 9, -8
+  39              		.cfi_offset 14, -4
+  40 0004 89B0     		sub	sp, sp, #36
+  41              	.LCFI1:
+  42              		.cfi_def_cfa_offset 64
+ 288:Core/Src/main.c ****   GPIO_InitTypeDef GPIO_InitStruct = {0};
+  43              		.loc 1 288 3 view .LVU1
+  44              		.loc 1 288 20 is_stmt 0 view .LVU2
+  45 0006 04AD     		add	r5, sp, #16
+  46 0008 0024     		movs	r4, #0
+  47 000a 0494     		str	r4, [sp, #16]
+  48 000c 0594     		str	r4, [sp, #20]
+  49 000e 0694     		str	r4, [sp, #24]
+  50 0010 0794     		str	r4, [sp, #28]
+ 289:Core/Src/main.c ****   /* USER CODE BEGIN MX_GPIO_Init_1 */
+ 290:Core/Src/main.c ****   /* USER CODE END MX_GPIO_Init_1 */
+ 291:Core/Src/main.c **** 
+ 292:Core/Src/main.c ****   __HAL_RCC_GPIOC_CLK_ENABLE();
+  51              		.loc 1 292 3 is_stmt 1 view .LVU3
+ARM GAS  C:\Users\BURA~1\AppData\Local\Temp\ccXPM90S.s 			page 7
+
+
+  52              	.LBB8:
+  53              		.loc 1 292 3 view .LVU4
+  54              		.loc 1 292 3 view .LVU5
+  55 0012 264B     		ldr	r3, .L3
+  56 0014 9A69     		ldr	r2, [r3, #24]
+  57 0016 42F01002 		orr	r2, r2, #16
+  58 001a 9A61     		str	r2, [r3, #24]
+  59              		.loc 1 292 3 view .LVU6
+  60 001c 9A69     		ldr	r2, [r3, #24]
+  61 001e 02F01002 		and	r2, r2, #16
+  62 0022 0192     		str	r2, [sp, #4]
+  63              		.loc 1 292 3 view .LVU7
+  64 0024 019A     		ldr	r2, [sp, #4]
+  65              	.LBE8:
+  66              		.loc 1 292 3 view .LVU8
+ 293:Core/Src/main.c ****   __HAL_RCC_GPIOD_CLK_ENABLE();
+  67              		.loc 1 293 3 view .LVU9
+  68              	.LBB9:
+  69              		.loc 1 293 3 view .LVU10
+  70              		.loc 1 293 3 view .LVU11
+  71 0026 9A69     		ldr	r2, [r3, #24]
+  72 0028 42F02002 		orr	r2, r2, #32
+  73 002c 9A61     		str	r2, [r3, #24]
+  74              		.loc 1 293 3 view .LVU12
+  75 002e 9A69     		ldr	r2, [r3, #24]
+  76 0030 02F02002 		and	r2, r2, #32
+  77 0034 0292     		str	r2, [sp, #8]
+  78              		.loc 1 293 3 view .LVU13
+  79 0036 029A     		ldr	r2, [sp, #8]
+  80              	.LBE9:
+  81              		.loc 1 293 3 view .LVU14
+ 294:Core/Src/main.c ****   __HAL_RCC_GPIOA_CLK_ENABLE();
+  82              		.loc 1 294 3 view .LVU15
+  83              	.LBB10:
+  84              		.loc 1 294 3 view .LVU16
+  85              		.loc 1 294 3 view .LVU17
+  86 0038 9A69     		ldr	r2, [r3, #24]
+  87 003a 42F00402 		orr	r2, r2, #4
+  88 003e 9A61     		str	r2, [r3, #24]
+  89              		.loc 1 294 3 view .LVU18
+  90 0040 9B69     		ldr	r3, [r3, #24]
+  91 0042 03F00403 		and	r3, r3, #4
+  92 0046 0393     		str	r3, [sp, #12]
+  93              		.loc 1 294 3 view .LVU19
+  94 0048 039B     		ldr	r3, [sp, #12]
+  95              	.LBE10:
+  96              		.loc 1 294 3 view .LVU20
+ 295:Core/Src/main.c **** 
+ 296:Core/Src/main.c ****   /* PC13 LED – baslangiçta SÖNDÜR (SET = söndür, active-low) */
+ 297:Core/Src/main.c ****   HAL_GPIO_WritePin(GPIOC, GPIO_PIN_13, GPIO_PIN_SET);
+  97              		.loc 1 297 3 view .LVU21
+  98 004a DFF86490 		ldr	r9, .L3+4
+  99 004e 0122     		movs	r2, #1
+ 100 0050 4FF40051 		mov	r1, #8192
+ 101 0054 4846     		mov	r0, r9
+ 102 0056 FFF7FEFF 		bl	HAL_GPIO_WritePin
+ 103              	.LVL0:
+ARM GAS  C:\Users\BURA~1\AppData\Local\Temp\ccXPM90S.s 			page 8
+
+
+ 298:Core/Src/main.c **** 
+ 299:Core/Src/main.c ****   /* PA1 – baslangiçta LOW */
+ 300:Core/Src/main.c ****   HAL_GPIO_WritePin(GPIOA, GPIO_PIN_1, GPIO_PIN_RESET);
+ 104              		.loc 1 300 3 view .LVU22
+ 105 005a 164F     		ldr	r7, .L3+8
+ 106 005c 2246     		mov	r2, r4
+ 107 005e 0221     		movs	r1, #2
+ 108 0060 3846     		mov	r0, r7
+ 109 0062 FFF7FEFF 		bl	HAL_GPIO_WritePin
+ 110              	.LVL1:
+ 301:Core/Src/main.c **** 
+ 302:Core/Src/main.c ****   /* PC13 : Cikis */
+ 303:Core/Src/main.c ****   GPIO_InitStruct.Pin   = GPIO_PIN_13;
+ 111              		.loc 1 303 3 view .LVU23
+ 112              		.loc 1 303 25 is_stmt 0 view .LVU24
+ 113 0066 4FF40053 		mov	r3, #8192
+ 114 006a 0493     		str	r3, [sp, #16]
+ 304:Core/Src/main.c ****   GPIO_InitStruct.Mode  = GPIO_MODE_OUTPUT_PP;
+ 115              		.loc 1 304 3 is_stmt 1 view .LVU25
+ 116              		.loc 1 304 25 is_stmt 0 view .LVU26
+ 117 006c 0126     		movs	r6, #1
+ 118 006e 0596     		str	r6, [sp, #20]
+ 305:Core/Src/main.c ****   GPIO_InitStruct.Pull  = GPIO_NOPULL;
+ 119              		.loc 1 305 3 is_stmt 1 view .LVU27
+ 120              		.loc 1 305 25 is_stmt 0 view .LVU28
+ 121 0070 0694     		str	r4, [sp, #24]
+ 306:Core/Src/main.c ****   GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
+ 122              		.loc 1 306 3 is_stmt 1 view .LVU29
+ 123              		.loc 1 306 25 is_stmt 0 view .LVU30
+ 124 0072 4FF00208 		mov	r8, #2
+ 125 0076 CDF81C80 		str	r8, [sp, #28]
+ 307:Core/Src/main.c ****   HAL_GPIO_Init(GPIOC, &GPIO_InitStruct);
+ 126              		.loc 1 307 3 is_stmt 1 view .LVU31
+ 127 007a 2946     		mov	r1, r5
+ 128 007c 4846     		mov	r0, r9
+ 129 007e FFF7FEFF 		bl	HAL_GPIO_Init
+ 130              	.LVL2:
+ 308:Core/Src/main.c **** 
+ 309:Core/Src/main.c ****   /* PA0 : Buton girisi – PULL-UP (aktif dusuk) */
+ 310:Core/Src/main.c ****   GPIO_InitStruct.Pin  = GPIO_PIN_0;
+ 131              		.loc 1 310 3 view .LVU32
+ 132              		.loc 1 310 24 is_stmt 0 view .LVU33
+ 133 0082 0496     		str	r6, [sp, #16]
+ 311:Core/Src/main.c ****   GPIO_InitStruct.Mode = GPIO_MODE_INPUT;
+ 134              		.loc 1 311 3 is_stmt 1 view .LVU34
+ 135              		.loc 1 311 24 is_stmt 0 view .LVU35
+ 136 0084 0594     		str	r4, [sp, #20]
+ 312:Core/Src/main.c ****   GPIO_InitStruct.Pull = GPIO_PULLUP;
+ 137              		.loc 1 312 3 is_stmt 1 view .LVU36
+ 138              		.loc 1 312 24 is_stmt 0 view .LVU37
+ 139 0086 0696     		str	r6, [sp, #24]
+ 313:Core/Src/main.c ****   HAL_GPIO_Init(GPIOA, &GPIO_InitStruct);
+ 140              		.loc 1 313 3 is_stmt 1 view .LVU38
+ 141 0088 2946     		mov	r1, r5
+ 142 008a 3846     		mov	r0, r7
+ 143 008c FFF7FEFF 		bl	HAL_GPIO_Init
+ 144              	.LVL3:
+ARM GAS  C:\Users\BURA~1\AppData\Local\Temp\ccXPM90S.s 			page 9
+
+
+ 314:Core/Src/main.c **** 
+ 315:Core/Src/main.c ****   /* PA1 : Cikis, daima LOW */
+ 316:Core/Src/main.c ****   GPIO_InitStruct.Pin   = GPIO_PIN_1;
+ 145              		.loc 1 316 3 view .LVU39
+ 146              		.loc 1 316 25 is_stmt 0 view .LVU40
+ 147 0090 CDF81080 		str	r8, [sp, #16]
+ 317:Core/Src/main.c ****   GPIO_InitStruct.Mode  = GPIO_MODE_OUTPUT_PP;
+ 148              		.loc 1 317 3 is_stmt 1 view .LVU41
+ 149              		.loc 1 317 25 is_stmt 0 view .LVU42
+ 150 0094 0596     		str	r6, [sp, #20]
+ 318:Core/Src/main.c ****   GPIO_InitStruct.Pull  = GPIO_NOPULL;
+ 151              		.loc 1 318 3 is_stmt 1 view .LVU43
+ 152              		.loc 1 318 25 is_stmt 0 view .LVU44
+ 153 0096 0694     		str	r4, [sp, #24]
+ 319:Core/Src/main.c ****   GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
+ 154              		.loc 1 319 3 is_stmt 1 view .LVU45
+ 155              		.loc 1 319 25 is_stmt 0 view .LVU46
+ 156 0098 CDF81C80 		str	r8, [sp, #28]
+ 320:Core/Src/main.c ****   HAL_GPIO_Init(GPIOA, &GPIO_InitStruct);
+ 157              		.loc 1 320 3 is_stmt 1 view .LVU47
+ 158 009c 2946     		mov	r1, r5
+ 159 009e 3846     		mov	r0, r7
+ 160 00a0 FFF7FEFF 		bl	HAL_GPIO_Init
+ 161              	.LVL4:
+ 321:Core/Src/main.c **** 
+ 322:Core/Src/main.c ****   /* USER CODE BEGIN MX_GPIO_Init_2 */
+ 323:Core/Src/main.c ****   /* USER CODE END MX_GPIO_Init_2 */
+ 324:Core/Src/main.c **** }
+ 162              		.loc 1 324 1 is_stmt 0 view .LVU48
+ 163 00a4 09B0     		add	sp, sp, #36
+ 164              	.LCFI2:
+ 165              		.cfi_def_cfa_offset 28
+ 166              		@ sp needed
+ 167 00a6 BDE8F083 		pop	{r4, r5, r6, r7, r8, r9, pc}
+ 168              	.L4:
+ 169 00aa 00BF     		.align	2
+ 170              	.L3:
+ 171 00ac 00100240 		.word	1073876992
+ 172 00b0 00100140 		.word	1073811456
+ 173 00b4 00080140 		.word	1073809408
+ 174              		.cfi_endproc
+ 175              	.LFE72:
+ 177              		.section	.text.TIM2_IRQHandler,"ax",%progbits
+ 178              		.align	1
+ 179              		.global	TIM2_IRQHandler
+ 180              		.syntax unified
+ 181              		.thumb
+ 182              		.thumb_func
+ 184              	TIM2_IRQHandler:
+ 185              	.LFB67:
+ 188:Core/Src/main.c ****   HAL_TIM_IRQHandler(&htim2);
+ 186              		.loc 1 188 1 is_stmt 1 view -0
+ 187              		.cfi_startproc
+ 188              		@ args = 0, pretend = 0, frame = 0
+ 189              		@ frame_needed = 0, uses_anonymous_args = 0
+ 190 0000 08B5     		push	{r3, lr}
+ 191              	.LCFI3:
+ARM GAS  C:\Users\BURA~1\AppData\Local\Temp\ccXPM90S.s 			page 10
+
+
+ 192              		.cfi_def_cfa_offset 8
+ 193              		.cfi_offset 3, -8
+ 194              		.cfi_offset 14, -4
+ 189:Core/Src/main.c **** }
+ 195              		.loc 1 189 3 view .LVU50
+ 196 0002 0248     		ldr	r0, .L7
+ 197 0004 FFF7FEFF 		bl	HAL_TIM_IRQHandler
+ 198              	.LVL5:
+ 190:Core/Src/main.c **** 
+ 199              		.loc 1 190 1 is_stmt 0 view .LVU51
+ 200 0008 08BD     		pop	{r3, pc}
+ 201              	.L8:
+ 202 000a 00BF     		.align	2
+ 203              	.L7:
+ 204 000c 00000000 		.word	htim2
+ 205              		.cfi_endproc
+ 206              	.LFE67:
+ 208              		.section	.text.HAL_TIM_PeriodElapsedCallback,"ax",%progbits
+ 209              		.align	1
+ 210              		.global	HAL_TIM_PeriodElapsedCallback
+ 211              		.syntax unified
+ 212              		.thumb
+ 213              		.thumb_func
+ 215              	HAL_TIM_PeriodElapsedCallback:
+ 216              	.LVL6:
+ 217              	.LFB68:
+ 193:Core/Src/main.c ****   if (htim->Instance != TIM2) return;
+ 218              		.loc 1 193 1 is_stmt 1 view -0
+ 219              		.cfi_startproc
+ 220              		@ args = 0, pretend = 0, frame = 0
+ 221              		@ frame_needed = 0, uses_anonymous_args = 0
+ 193:Core/Src/main.c ****   if (htim->Instance != TIM2) return;
+ 222              		.loc 1 193 1 is_stmt 0 view .LVU53
+ 223 0000 08B5     		push	{r3, lr}
+ 224              	.LCFI4:
+ 225              		.cfi_def_cfa_offset 8
+ 226              		.cfi_offset 3, -8
+ 227              		.cfi_offset 14, -4
+ 194:Core/Src/main.c **** 
+ 228              		.loc 1 194 3 is_stmt 1 view .LVU54
+ 194:Core/Src/main.c **** 
+ 229              		.loc 1 194 11 is_stmt 0 view .LVU55
+ 230 0002 0368     		ldr	r3, [r0]
+ 194:Core/Src/main.c **** 
+ 231              		.loc 1 194 6 view .LVU56
+ 232 0004 B3F1804F 		cmp	r3, #1073741824
+ 233 0008 00D0     		beq	.L15
+ 234              	.LVL7:
+ 235              	.L9:
+ 231:Core/Src/main.c **** 
+ 236              		.loc 1 231 1 view .LVU57
+ 237 000a 08BD     		pop	{r3, pc}
+ 238              	.LVL8:
+ 239              	.L15:
+ 196:Core/Src/main.c ****   {
+ 240              		.loc 1 196 3 is_stmt 1 view .LVU58
+ 196:Core/Src/main.c ****   {
+ARM GAS  C:\Users\BURA~1\AppData\Local\Temp\ccXPM90S.s 			page 11
+
+
+ 241              		.loc 1 196 17 is_stmt 0 view .LVU59
+ 242 000c 204B     		ldr	r3, .L16
+ 243 000e 1B78     		ldrb	r3, [r3]	@ zero_extendqisi2
+ 196:Core/Src/main.c ****   {
+ 244              		.loc 1 196 6 view .LVU60
+ 245 0010 3BBB     		cbnz	r3, .L11
+ 198:Core/Src/main.c ****     {
+ 246              		.loc 1 198 5 is_stmt 1 view .LVU61
+ 198:Core/Src/main.c ****     {
+ 247              		.loc 1 198 27 is_stmt 0 view .LVU62
+ 248 0012 204B     		ldr	r3, .L16+4
+ 249 0014 1B78     		ldrb	r3, [r3]	@ zero_extendqisi2
+ 198:Core/Src/main.c ****     {
+ 250              		.loc 1 198 8 view .LVU63
+ 251 0016 13F0010F 		tst	r3, #1
+ 252 001a 0BD1     		bne	.L12
+ 201:Core/Src/main.c ****     }
+ 253              		.loc 1 201 7 is_stmt 1 view .LVU64
+ 254 001c 0022     		movs	r2, #0
+ 255 001e 4FF40051 		mov	r1, #8192
+ 256 0022 1D48     		ldr	r0, .L16+8
+ 257              	.LVL9:
+ 201:Core/Src/main.c ****     }
+ 258              		.loc 1 201 7 is_stmt 0 view .LVU65
+ 259 0024 FFF7FEFF 		bl	HAL_GPIO_WritePin
+ 260              	.LVL10:
+ 261              	.L13:
+ 218:Core/Src/main.c ****   }
+ 262              		.loc 1 218 5 is_stmt 1 view .LVU66
+ 218:Core/Src/main.c ****   }
+ 263              		.loc 1 218 16 is_stmt 0 view .LVU67
+ 264 0028 1A4A     		ldr	r2, .L16+4
+ 265 002a 1378     		ldrb	r3, [r2]	@ zero_extendqisi2
+ 266 002c 0133     		adds	r3, r3, #1
+ 267 002e DBB2     		uxtb	r3, r3
+ 268 0030 1370     		strb	r3, [r2]
+ 269 0032 EAE7     		b	.L9
+ 270              	.LVL11:
+ 271              	.L12:
+ 272              	.LBB11:
+ 206:Core/Src/main.c **** 
+ 273              		.loc 1 206 7 is_stmt 1 view .LVU68
+ 274 0034 0122     		movs	r2, #1
+ 275 0036 4FF40051 		mov	r1, #8192
+ 276 003a 1748     		ldr	r0, .L16+8
+ 277              	.LVL12:
+ 206:Core/Src/main.c **** 
+ 278              		.loc 1 206 7 is_stmt 0 view .LVU69
+ 279 003c FFF7FEFF 		bl	HAL_GPIO_WritePin
+ 280              	.LVL13:
+ 208:Core/Src/main.c ****       if (done >= blink_count)
+ 281              		.loc 1 208 7 is_stmt 1 view .LVU70
+ 208:Core/Src/main.c ****       if (done >= blink_count)
+ 282              		.loc 1 208 35 is_stmt 0 view .LVU71
+ 283 0040 144B     		ldr	r3, .L16+4
+ 284 0042 1B78     		ldrb	r3, [r3]	@ zero_extendqisi2
+ 208:Core/Src/main.c ****       if (done >= blink_count)
+ARM GAS  C:\Users\BURA~1\AppData\Local\Temp\ccXPM90S.s 			page 12
+
+
+ 285              		.loc 1 208 40 view .LVU72
+ 286 0044 0133     		adds	r3, r3, #1
+ 287              	.LVL14:
+ 209:Core/Src/main.c ****       {
+ 288              		.loc 1 209 7 is_stmt 1 view .LVU73
+ 209:Core/Src/main.c ****       {
+ 289              		.loc 1 209 16 is_stmt 0 view .LVU74
+ 290 0046 154A     		ldr	r2, .L16+12
+ 291 0048 1278     		ldrb	r2, [r2]	@ zero_extendqisi2
+ 209:Core/Src/main.c ****       {
+ 292              		.loc 1 209 10 view .LVU75
+ 293 004a B2EB530F 		cmp	r2, r3, lsr #1
+ 294 004e EBD8     		bhi	.L13
+ 212:Core/Src/main.c ****         off_count   = 0;
+ 295              		.loc 1 212 9 is_stmt 1 view .LVU76
+ 212:Core/Src/main.c ****         off_count   = 0;
+ 296              		.loc 1 212 21 is_stmt 0 view .LVU77
+ 297 0050 0F4B     		ldr	r3, .L16
+ 298              	.LVL15:
+ 212:Core/Src/main.c ****         off_count   = 0;
+ 299              		.loc 1 212 21 view .LVU78
+ 300 0052 0122     		movs	r2, #1
+ 301 0054 1A70     		strb	r2, [r3]
+ 213:Core/Src/main.c ****         blink_index = 0;
+ 302              		.loc 1 213 9 is_stmt 1 view .LVU79
+ 213:Core/Src/main.c ****         blink_index = 0;
+ 303              		.loc 1 213 21 is_stmt 0 view .LVU80
+ 304 0056 0023     		movs	r3, #0
+ 305 0058 114A     		ldr	r2, .L16+16
+ 306 005a 1370     		strb	r3, [r2]
+ 214:Core/Src/main.c ****         return;
+ 307              		.loc 1 214 9 is_stmt 1 view .LVU81
+ 214:Core/Src/main.c ****         return;
+ 308              		.loc 1 214 21 is_stmt 0 view .LVU82
+ 309 005c 0D4A     		ldr	r2, .L16+4
+ 310 005e 1370     		strb	r3, [r2]
+ 215:Core/Src/main.c ****       }
+ 311              		.loc 1 215 9 is_stmt 1 view .LVU83
+ 312 0060 D3E7     		b	.L9
+ 313              	.LVL16:
+ 314              	.L11:
+ 215:Core/Src/main.c ****       }
+ 315              		.loc 1 215 9 is_stmt 0 view .LVU84
+ 316              	.LBE11:
+ 222:Core/Src/main.c ****     off_count++;
+ 317              		.loc 1 222 5 is_stmt 1 view .LVU85
+ 318 0062 0122     		movs	r2, #1
+ 319 0064 4FF40051 		mov	r1, #8192
+ 320 0068 0B48     		ldr	r0, .L16+8
+ 321              	.LVL17:
+ 222:Core/Src/main.c ****     off_count++;
+ 322              		.loc 1 222 5 is_stmt 0 view .LVU86
+ 323 006a FFF7FEFF 		bl	HAL_GPIO_WritePin
+ 324              	.LVL18:
+ 223:Core/Src/main.c ****     if (off_count >= OFF_TICKS)
+ 325              		.loc 1 223 5 is_stmt 1 view .LVU87
+ 223:Core/Src/main.c ****     if (off_count >= OFF_TICKS)
+ARM GAS  C:\Users\BURA~1\AppData\Local\Temp\ccXPM90S.s 			page 13
+
+
+ 326              		.loc 1 223 14 is_stmt 0 view .LVU88
+ 327 006e 0C4A     		ldr	r2, .L16+16
+ 328 0070 1378     		ldrb	r3, [r2]	@ zero_extendqisi2
+ 329 0072 0133     		adds	r3, r3, #1
+ 330 0074 DBB2     		uxtb	r3, r3
+ 331 0076 1370     		strb	r3, [r2]
+ 224:Core/Src/main.c ****     {
+ 332              		.loc 1 224 5 is_stmt 1 view .LVU89
+ 224:Core/Src/main.c ****     {
+ 333              		.loc 1 224 19 is_stmt 0 view .LVU90
+ 334 0078 1378     		ldrb	r3, [r2]	@ zero_extendqisi2
+ 224:Core/Src/main.c ****     {
+ 335              		.loc 1 224 8 view .LVU91
+ 336 007a 092B     		cmp	r3, #9
+ 337 007c C5D9     		bls	.L9
+ 226:Core/Src/main.c ****       off_count   = 0;
+ 338              		.loc 1 226 7 is_stmt 1 view .LVU92
+ 226:Core/Src/main.c ****       off_count   = 0;
+ 339              		.loc 1 226 19 is_stmt 0 view .LVU93
+ 340 007e 0023     		movs	r3, #0
+ 341 0080 034A     		ldr	r2, .L16
+ 342 0082 1370     		strb	r3, [r2]
+ 227:Core/Src/main.c ****       blink_index = 0;
+ 343              		.loc 1 227 7 is_stmt 1 view .LVU94
+ 227:Core/Src/main.c ****       blink_index = 0;
+ 344              		.loc 1 227 19 is_stmt 0 view .LVU95
+ 345 0084 064A     		ldr	r2, .L16+16
+ 346 0086 1370     		strb	r3, [r2]
+ 228:Core/Src/main.c ****     }
+ 347              		.loc 1 228 7 is_stmt 1 view .LVU96
+ 228:Core/Src/main.c ****     }
+ 348              		.loc 1 228 19 is_stmt 0 view .LVU97
+ 349 0088 024A     		ldr	r2, .L16+4
+ 350 008a 1370     		strb	r3, [r2]
+ 351 008c BDE7     		b	.L9
+ 352              	.L17:
+ 353 008e 00BF     		.align	2
+ 354              	.L16:
+ 355 0090 00000000 		.word	led_state
+ 356 0094 00000000 		.word	blink_index
+ 357 0098 00100140 		.word	1073811456
+ 358 009c 00000000 		.word	blink_count
+ 359 00a0 00000000 		.word	off_count
+ 360              		.cfi_endproc
+ 361              	.LFE68:
+ 363              		.section	.text.Flash_WriteBlinkCount,"ax",%progbits
+ 364              		.align	1
+ 365              		.global	Flash_WriteBlinkCount
+ 366              		.syntax unified
+ 367              		.thumb
+ 368              		.thumb_func
+ 370              	Flash_WriteBlinkCount:
+ 371              	.LVL19:
+ 372              	.LFB70:
+ 252:Core/Src/main.c ****   uint32_t page_error = 0;
+ 373              		.loc 1 252 1 is_stmt 1 view -0
+ 374              		.cfi_startproc
+ARM GAS  C:\Users\BURA~1\AppData\Local\Temp\ccXPM90S.s 			page 14
+
+
+ 375              		@ args = 0, pretend = 0, frame = 24
+ 376              		@ frame_needed = 0, uses_anonymous_args = 0
+ 252:Core/Src/main.c ****   uint32_t page_error = 0;
+ 377              		.loc 1 252 1 is_stmt 0 view .LVU99
+ 378 0000 F0B5     		push	{r4, r5, r6, r7, lr}
+ 379              	.LCFI5:
+ 380              		.cfi_def_cfa_offset 20
+ 381              		.cfi_offset 4, -20
+ 382              		.cfi_offset 5, -16
+ 383              		.cfi_offset 6, -12
+ 384              		.cfi_offset 7, -8
+ 385              		.cfi_offset 14, -4
+ 386 0002 87B0     		sub	sp, sp, #28
+ 387              	.LCFI6:
+ 388              		.cfi_def_cfa_offset 48
+ 389 0004 0546     		mov	r5, r0
+ 253:Core/Src/main.c ****   FLASH_EraseInitTypeDef erase_cfg;
+ 390              		.loc 1 253 3 is_stmt 1 view .LVU100
+ 253:Core/Src/main.c ****   FLASH_EraseInitTypeDef erase_cfg;
+ 391              		.loc 1 253 12 is_stmt 0 view .LVU101
+ 392 0006 0024     		movs	r4, #0
+ 393 0008 0594     		str	r4, [sp, #20]
+ 254:Core/Src/main.c ****   erase_cfg.TypeErase   = FLASH_TYPEERASE_PAGES;
+ 394              		.loc 1 254 3 is_stmt 1 view .LVU102
+ 255:Core/Src/main.c ****   erase_cfg.PageAddress = FLASH_USER_PAGE;
+ 395              		.loc 1 255 3 view .LVU103
+ 255:Core/Src/main.c ****   erase_cfg.PageAddress = FLASH_USER_PAGE;
+ 396              		.loc 1 255 25 is_stmt 0 view .LVU104
+ 397 000a 0194     		str	r4, [sp, #4]
+ 256:Core/Src/main.c ****   erase_cfg.NbPages     = 1;
+ 398              		.loc 1 256 3 is_stmt 1 view .LVU105
+ 256:Core/Src/main.c ****   erase_cfg.NbPages     = 1;
+ 399              		.loc 1 256 25 is_stmt 0 view .LVU106
+ 400 000c 0A4F     		ldr	r7, .L20
+ 401 000e 0397     		str	r7, [sp, #12]
+ 257:Core/Src/main.c **** 
+ 402              		.loc 1 257 3 is_stmt 1 view .LVU107
+ 257:Core/Src/main.c **** 
+ 403              		.loc 1 257 25 is_stmt 0 view .LVU108
+ 404 0010 0126     		movs	r6, #1
+ 405 0012 0496     		str	r6, [sp, #16]
+ 259:Core/Src/main.c ****   HAL_FLASH_Unlock();
+ 406              		.loc 1 259 3 is_stmt 1 view .LVU109
+ 407              	.LBB12:
+ 408              	.LBI12:
+ 409              		.file 2 "Drivers/CMSIS/Include/cmsis_gcc.h"
+   1:Drivers/CMSIS/Include/cmsis_gcc.h **** /**************************************************************************//**
+   2:Drivers/CMSIS/Include/cmsis_gcc.h ****  * @file     cmsis_gcc.h
+   3:Drivers/CMSIS/Include/cmsis_gcc.h ****  * @brief    CMSIS compiler GCC header file
+   4:Drivers/CMSIS/Include/cmsis_gcc.h ****  * @version  V5.0.4
+   5:Drivers/CMSIS/Include/cmsis_gcc.h ****  * @date     09. April 2018
+   6:Drivers/CMSIS/Include/cmsis_gcc.h ****  ******************************************************************************/
+   7:Drivers/CMSIS/Include/cmsis_gcc.h **** /*
+   8:Drivers/CMSIS/Include/cmsis_gcc.h ****  * Copyright (c) 2009-2018 Arm Limited. All rights reserved.
+   9:Drivers/CMSIS/Include/cmsis_gcc.h ****  *
+  10:Drivers/CMSIS/Include/cmsis_gcc.h ****  * SPDX-License-Identifier: Apache-2.0
+  11:Drivers/CMSIS/Include/cmsis_gcc.h ****  *
+ARM GAS  C:\Users\BURA~1\AppData\Local\Temp\ccXPM90S.s 			page 15
+
+
+  12:Drivers/CMSIS/Include/cmsis_gcc.h ****  * Licensed under the Apache License, Version 2.0 (the License); you may
+  13:Drivers/CMSIS/Include/cmsis_gcc.h ****  * not use this file except in compliance with the License.
+  14:Drivers/CMSIS/Include/cmsis_gcc.h ****  * You may obtain a copy of the License at
+  15:Drivers/CMSIS/Include/cmsis_gcc.h ****  *
+  16:Drivers/CMSIS/Include/cmsis_gcc.h ****  * www.apache.org/licenses/LICENSE-2.0
+  17:Drivers/CMSIS/Include/cmsis_gcc.h ****  *
+  18:Drivers/CMSIS/Include/cmsis_gcc.h ****  * Unless required by applicable law or agreed to in writing, software
+  19:Drivers/CMSIS/Include/cmsis_gcc.h ****  * distributed under the License is distributed on an AS IS BASIS, WITHOUT
+  20:Drivers/CMSIS/Include/cmsis_gcc.h ****  * WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+  21:Drivers/CMSIS/Include/cmsis_gcc.h ****  * See the License for the specific language governing permissions and
+  22:Drivers/CMSIS/Include/cmsis_gcc.h ****  * limitations under the License.
+  23:Drivers/CMSIS/Include/cmsis_gcc.h ****  */
+  24:Drivers/CMSIS/Include/cmsis_gcc.h **** 
+  25:Drivers/CMSIS/Include/cmsis_gcc.h **** #ifndef __CMSIS_GCC_H
+  26:Drivers/CMSIS/Include/cmsis_gcc.h **** #define __CMSIS_GCC_H
+  27:Drivers/CMSIS/Include/cmsis_gcc.h **** 
+  28:Drivers/CMSIS/Include/cmsis_gcc.h **** /* ignore some GCC warnings */
+  29:Drivers/CMSIS/Include/cmsis_gcc.h **** #pragma GCC diagnostic push
+  30:Drivers/CMSIS/Include/cmsis_gcc.h **** #pragma GCC diagnostic ignored "-Wsign-conversion"
+  31:Drivers/CMSIS/Include/cmsis_gcc.h **** #pragma GCC diagnostic ignored "-Wconversion"
+  32:Drivers/CMSIS/Include/cmsis_gcc.h **** #pragma GCC diagnostic ignored "-Wunused-parameter"
+  33:Drivers/CMSIS/Include/cmsis_gcc.h **** 
+  34:Drivers/CMSIS/Include/cmsis_gcc.h **** /* Fallback for __has_builtin */
+  35:Drivers/CMSIS/Include/cmsis_gcc.h **** #ifndef __has_builtin
+  36:Drivers/CMSIS/Include/cmsis_gcc.h ****   #define __has_builtin(x) (0)
+  37:Drivers/CMSIS/Include/cmsis_gcc.h **** #endif
+  38:Drivers/CMSIS/Include/cmsis_gcc.h **** 
+  39:Drivers/CMSIS/Include/cmsis_gcc.h **** /* CMSIS compiler specific defines */
+  40:Drivers/CMSIS/Include/cmsis_gcc.h **** #ifndef   __ASM
+  41:Drivers/CMSIS/Include/cmsis_gcc.h ****   #define __ASM                                  __asm
+  42:Drivers/CMSIS/Include/cmsis_gcc.h **** #endif
+  43:Drivers/CMSIS/Include/cmsis_gcc.h **** #ifndef   __INLINE
+  44:Drivers/CMSIS/Include/cmsis_gcc.h ****   #define __INLINE                               inline
+  45:Drivers/CMSIS/Include/cmsis_gcc.h **** #endif
+  46:Drivers/CMSIS/Include/cmsis_gcc.h **** #ifndef   __STATIC_INLINE
+  47:Drivers/CMSIS/Include/cmsis_gcc.h ****   #define __STATIC_INLINE                        static inline
+  48:Drivers/CMSIS/Include/cmsis_gcc.h **** #endif
+  49:Drivers/CMSIS/Include/cmsis_gcc.h **** #ifndef   __STATIC_FORCEINLINE                 
+  50:Drivers/CMSIS/Include/cmsis_gcc.h ****   #define __STATIC_FORCEINLINE                   __attribute__((always_inline)) static inline
+  51:Drivers/CMSIS/Include/cmsis_gcc.h **** #endif                                           
+  52:Drivers/CMSIS/Include/cmsis_gcc.h **** #ifndef   __NO_RETURN
+  53:Drivers/CMSIS/Include/cmsis_gcc.h ****   #define __NO_RETURN                            __attribute__((__noreturn__))
+  54:Drivers/CMSIS/Include/cmsis_gcc.h **** #endif
+  55:Drivers/CMSIS/Include/cmsis_gcc.h **** #ifndef   __USED
+  56:Drivers/CMSIS/Include/cmsis_gcc.h ****   #define __USED                                 __attribute__((used))
+  57:Drivers/CMSIS/Include/cmsis_gcc.h **** #endif
+  58:Drivers/CMSIS/Include/cmsis_gcc.h **** #ifndef   __WEAK
+  59:Drivers/CMSIS/Include/cmsis_gcc.h ****   #define __WEAK                                 __attribute__((weak))
+  60:Drivers/CMSIS/Include/cmsis_gcc.h **** #endif
+  61:Drivers/CMSIS/Include/cmsis_gcc.h **** #ifndef   __PACKED
+  62:Drivers/CMSIS/Include/cmsis_gcc.h ****   #define __PACKED                               __attribute__((packed, aligned(1)))
+  63:Drivers/CMSIS/Include/cmsis_gcc.h **** #endif
+  64:Drivers/CMSIS/Include/cmsis_gcc.h **** #ifndef   __PACKED_STRUCT
+  65:Drivers/CMSIS/Include/cmsis_gcc.h ****   #define __PACKED_STRUCT                        struct __attribute__((packed, aligned(1)))
+  66:Drivers/CMSIS/Include/cmsis_gcc.h **** #endif
+  67:Drivers/CMSIS/Include/cmsis_gcc.h **** #ifndef   __PACKED_UNION
+  68:Drivers/CMSIS/Include/cmsis_gcc.h ****   #define __PACKED_UNION                         union __attribute__((packed, aligned(1)))
+ARM GAS  C:\Users\BURA~1\AppData\Local\Temp\ccXPM90S.s 			page 16
+
+
+  69:Drivers/CMSIS/Include/cmsis_gcc.h **** #endif
+  70:Drivers/CMSIS/Include/cmsis_gcc.h **** #ifndef   __UNALIGNED_UINT32        /* deprecated */
+  71:Drivers/CMSIS/Include/cmsis_gcc.h ****   #pragma GCC diagnostic push
+  72:Drivers/CMSIS/Include/cmsis_gcc.h ****   #pragma GCC diagnostic ignored "-Wpacked"
+  73:Drivers/CMSIS/Include/cmsis_gcc.h ****   #pragma GCC diagnostic ignored "-Wattributes"
+  74:Drivers/CMSIS/Include/cmsis_gcc.h ****   struct __attribute__((packed)) T_UINT32 { uint32_t v; };
+  75:Drivers/CMSIS/Include/cmsis_gcc.h ****   #pragma GCC diagnostic pop
+  76:Drivers/CMSIS/Include/cmsis_gcc.h ****   #define __UNALIGNED_UINT32(x)                  (((struct T_UINT32 *)(x))->v)
+  77:Drivers/CMSIS/Include/cmsis_gcc.h **** #endif
+  78:Drivers/CMSIS/Include/cmsis_gcc.h **** #ifndef   __UNALIGNED_UINT16_WRITE
+  79:Drivers/CMSIS/Include/cmsis_gcc.h ****   #pragma GCC diagnostic push
+  80:Drivers/CMSIS/Include/cmsis_gcc.h ****   #pragma GCC diagnostic ignored "-Wpacked"
+  81:Drivers/CMSIS/Include/cmsis_gcc.h ****   #pragma GCC diagnostic ignored "-Wattributes"
+  82:Drivers/CMSIS/Include/cmsis_gcc.h ****   __PACKED_STRUCT T_UINT16_WRITE { uint16_t v; };
+  83:Drivers/CMSIS/Include/cmsis_gcc.h ****   #pragma GCC diagnostic pop
+  84:Drivers/CMSIS/Include/cmsis_gcc.h ****   #define __UNALIGNED_UINT16_WRITE(addr, val)    (void)((((struct T_UINT16_WRITE *)(void *)(addr))-
+  85:Drivers/CMSIS/Include/cmsis_gcc.h **** #endif
+  86:Drivers/CMSIS/Include/cmsis_gcc.h **** #ifndef   __UNALIGNED_UINT16_READ
+  87:Drivers/CMSIS/Include/cmsis_gcc.h ****   #pragma GCC diagnostic push
+  88:Drivers/CMSIS/Include/cmsis_gcc.h ****   #pragma GCC diagnostic ignored "-Wpacked"
+  89:Drivers/CMSIS/Include/cmsis_gcc.h ****   #pragma GCC diagnostic ignored "-Wattributes"
+  90:Drivers/CMSIS/Include/cmsis_gcc.h ****   __PACKED_STRUCT T_UINT16_READ { uint16_t v; };
+  91:Drivers/CMSIS/Include/cmsis_gcc.h ****   #pragma GCC diagnostic pop
+  92:Drivers/CMSIS/Include/cmsis_gcc.h ****   #define __UNALIGNED_UINT16_READ(addr)          (((const struct T_UINT16_READ *)(const void *)(add
+  93:Drivers/CMSIS/Include/cmsis_gcc.h **** #endif
+  94:Drivers/CMSIS/Include/cmsis_gcc.h **** #ifndef   __UNALIGNED_UINT32_WRITE
+  95:Drivers/CMSIS/Include/cmsis_gcc.h ****   #pragma GCC diagnostic push
+  96:Drivers/CMSIS/Include/cmsis_gcc.h ****   #pragma GCC diagnostic ignored "-Wpacked"
+  97:Drivers/CMSIS/Include/cmsis_gcc.h ****   #pragma GCC diagnostic ignored "-Wattributes"
+  98:Drivers/CMSIS/Include/cmsis_gcc.h ****   __PACKED_STRUCT T_UINT32_WRITE { uint32_t v; };
+  99:Drivers/CMSIS/Include/cmsis_gcc.h ****   #pragma GCC diagnostic pop
+ 100:Drivers/CMSIS/Include/cmsis_gcc.h ****   #define __UNALIGNED_UINT32_WRITE(addr, val)    (void)((((struct T_UINT32_WRITE *)(void *)(addr))-
+ 101:Drivers/CMSIS/Include/cmsis_gcc.h **** #endif
+ 102:Drivers/CMSIS/Include/cmsis_gcc.h **** #ifndef   __UNALIGNED_UINT32_READ
+ 103:Drivers/CMSIS/Include/cmsis_gcc.h ****   #pragma GCC diagnostic push
+ 104:Drivers/CMSIS/Include/cmsis_gcc.h ****   #pragma GCC diagnostic ignored "-Wpacked"
+ 105:Drivers/CMSIS/Include/cmsis_gcc.h ****   #pragma GCC diagnostic ignored "-Wattributes"
+ 106:Drivers/CMSIS/Include/cmsis_gcc.h ****   __PACKED_STRUCT T_UINT32_READ { uint32_t v; };
+ 107:Drivers/CMSIS/Include/cmsis_gcc.h ****   #pragma GCC diagnostic pop
+ 108:Drivers/CMSIS/Include/cmsis_gcc.h ****   #define __UNALIGNED_UINT32_READ(addr)          (((const struct T_UINT32_READ *)(const void *)(add
+ 109:Drivers/CMSIS/Include/cmsis_gcc.h **** #endif
+ 110:Drivers/CMSIS/Include/cmsis_gcc.h **** #ifndef   __ALIGNED
+ 111:Drivers/CMSIS/Include/cmsis_gcc.h ****   #define __ALIGNED(x)                           __attribute__((aligned(x)))
+ 112:Drivers/CMSIS/Include/cmsis_gcc.h **** #endif
+ 113:Drivers/CMSIS/Include/cmsis_gcc.h **** #ifndef   __RESTRICT
+ 114:Drivers/CMSIS/Include/cmsis_gcc.h ****   #define __RESTRICT                             __restrict
+ 115:Drivers/CMSIS/Include/cmsis_gcc.h **** #endif
+ 116:Drivers/CMSIS/Include/cmsis_gcc.h **** 
+ 117:Drivers/CMSIS/Include/cmsis_gcc.h **** 
+ 118:Drivers/CMSIS/Include/cmsis_gcc.h **** /* ###########################  Core Function Access  ########################### */
+ 119:Drivers/CMSIS/Include/cmsis_gcc.h **** /** \ingroup  CMSIS_Core_FunctionInterface
+ 120:Drivers/CMSIS/Include/cmsis_gcc.h ****     \defgroup CMSIS_Core_RegAccFunctions CMSIS Core Register Access Functions
+ 121:Drivers/CMSIS/Include/cmsis_gcc.h ****   @{
+ 122:Drivers/CMSIS/Include/cmsis_gcc.h ****  */
+ 123:Drivers/CMSIS/Include/cmsis_gcc.h **** 
+ 124:Drivers/CMSIS/Include/cmsis_gcc.h **** /**
+ 125:Drivers/CMSIS/Include/cmsis_gcc.h ****   \brief   Enable IRQ Interrupts
+ARM GAS  C:\Users\BURA~1\AppData\Local\Temp\ccXPM90S.s 			page 17
+
+
+ 126:Drivers/CMSIS/Include/cmsis_gcc.h ****   \details Enables IRQ interrupts by clearing the I-bit in the CPSR.
+ 127:Drivers/CMSIS/Include/cmsis_gcc.h ****            Can only be executed in Privileged modes.
+ 128:Drivers/CMSIS/Include/cmsis_gcc.h ****  */
+ 129:Drivers/CMSIS/Include/cmsis_gcc.h **** __STATIC_FORCEINLINE void __enable_irq(void)
+ 130:Drivers/CMSIS/Include/cmsis_gcc.h **** {
+ 131:Drivers/CMSIS/Include/cmsis_gcc.h ****   __ASM volatile ("cpsie i" : : : "memory");
+ 132:Drivers/CMSIS/Include/cmsis_gcc.h **** }
+ 133:Drivers/CMSIS/Include/cmsis_gcc.h **** 
+ 134:Drivers/CMSIS/Include/cmsis_gcc.h **** 
+ 135:Drivers/CMSIS/Include/cmsis_gcc.h **** /**
+ 136:Drivers/CMSIS/Include/cmsis_gcc.h ****   \brief   Disable IRQ Interrupts
+ 137:Drivers/CMSIS/Include/cmsis_gcc.h ****   \details Disables IRQ interrupts by setting the I-bit in the CPSR.
+ 138:Drivers/CMSIS/Include/cmsis_gcc.h ****            Can only be executed in Privileged modes.
+ 139:Drivers/CMSIS/Include/cmsis_gcc.h ****  */
+ 140:Drivers/CMSIS/Include/cmsis_gcc.h **** __STATIC_FORCEINLINE void __disable_irq(void)
+ 410              		.loc 2 140 27 view .LVU110
+ 411              	.LBB13:
+ 141:Drivers/CMSIS/Include/cmsis_gcc.h **** {
+ 142:Drivers/CMSIS/Include/cmsis_gcc.h ****   __ASM volatile ("cpsid i" : : : "memory");
+ 412              		.loc 2 142 3 view .LVU111
+ 413              		.syntax unified
+ 414              	@ 142 "Drivers/CMSIS/Include/cmsis_gcc.h" 1
+ 415 0014 72B6     		cpsid i
+ 416              	@ 0 "" 2
+ 417              		.thumb
+ 418              		.syntax unified
+ 419              	.LBE13:
+ 420              	.LBE12:
+ 260:Core/Src/main.c ****   HAL_FLASHEx_Erase(&erase_cfg, &page_error);
+ 421              		.loc 1 260 3 view .LVU112
+ 422 0016 FFF7FEFF 		bl	HAL_FLASH_Unlock
+ 423              	.LVL20:
+ 261:Core/Src/main.c ****   HAL_FLASH_Program(FLASH_TYPEPROGRAM_HALFWORD, FLASH_BLINK_ADDR, (uint64_t)value);
+ 424              		.loc 1 261 3 view .LVU113
+ 425 001a 05A9     		add	r1, sp, #20
+ 426 001c 01A8     		add	r0, sp, #4
+ 427 001e FFF7FEFF 		bl	HAL_FLASHEx_Erase
+ 428              	.LVL21:
+ 262:Core/Src/main.c ****   HAL_FLASH_Lock();
+ 429              		.loc 1 262 3 view .LVU114
+ 430 0022 2A46     		mov	r2, r5
+ 431 0024 2346     		mov	r3, r4
+ 432 0026 3946     		mov	r1, r7
+ 433 0028 3046     		mov	r0, r6
+ 434 002a FFF7FEFF 		bl	HAL_FLASH_Program
+ 435              	.LVL22:
+ 263:Core/Src/main.c ****   __enable_irq();
+ 436              		.loc 1 263 3 view .LVU115
+ 437 002e FFF7FEFF 		bl	HAL_FLASH_Lock
+ 438              	.LVL23:
+ 264:Core/Src/main.c **** }
+ 439              		.loc 1 264 3 view .LVU116
+ 440              	.LBB14:
+ 441              	.LBI14:
+ 129:Drivers/CMSIS/Include/cmsis_gcc.h **** {
+ 442              		.loc 2 129 27 view .LVU117
+ 443              	.LBB15:
+ARM GAS  C:\Users\BURA~1\AppData\Local\Temp\ccXPM90S.s 			page 18
+
+
+ 131:Drivers/CMSIS/Include/cmsis_gcc.h **** }
+ 444              		.loc 2 131 3 view .LVU118
+ 445              		.syntax unified
+ 446              	@ 131 "Drivers/CMSIS/Include/cmsis_gcc.h" 1
+ 447 0032 62B6     		cpsie i
+ 448              	@ 0 "" 2
+ 449              		.thumb
+ 450              		.syntax unified
+ 451              	.LBE15:
+ 452              	.LBE14:
+ 265:Core/Src/main.c **** 
+ 453              		.loc 1 265 1 is_stmt 0 view .LVU119
+ 454 0034 07B0     		add	sp, sp, #28
+ 455              	.LCFI7:
+ 456              		.cfi_def_cfa_offset 20
+ 457              		@ sp needed
+ 458 0036 F0BD     		pop	{r4, r5, r6, r7, pc}
+ 459              	.LVL24:
+ 460              	.L21:
+ 265:Core/Src/main.c **** 
+ 461              		.loc 1 265 1 view .LVU120
+ 462              		.align	2
+ 463              	.L20:
+ 464 0038 00FC0008 		.word	134282240
+ 465              		.cfi_endproc
+ 466              	.LFE70:
+ 468              		.section	.text.Flash_ReadBlinkCount,"ax",%progbits
+ 469              		.align	1
+ 470              		.global	Flash_ReadBlinkCount
+ 471              		.syntax unified
+ 472              		.thumb
+ 473              		.thumb_func
+ 475              	Flash_ReadBlinkCount:
+ 476              	.LFB69:
+ 237:Core/Src/main.c ****   uint16_t raw = *(__IO uint16_t *)FLASH_BLINK_ADDR;
+ 477              		.loc 1 237 1 is_stmt 1 view -0
+ 478              		.cfi_startproc
+ 479              		@ args = 0, pretend = 0, frame = 0
+ 480              		@ frame_needed = 0, uses_anonymous_args = 0
+ 481 0000 08B5     		push	{r3, lr}
+ 482              	.LCFI8:
+ 483              		.cfi_def_cfa_offset 8
+ 484              		.cfi_offset 3, -8
+ 485              		.cfi_offset 14, -4
+ 238:Core/Src/main.c **** 
+ 486              		.loc 1 238 3 view .LVU122
+ 238:Core/Src/main.c **** 
+ 487              		.loc 1 238 12 is_stmt 0 view .LVU123
+ 488 0002 074B     		ldr	r3, .L27
+ 489 0004 1888     		ldrh	r0, [r3]
+ 490 0006 80B2     		uxth	r0, r0
+ 491              	.LVL25:
+ 240:Core/Src/main.c ****   {
+ 492              		.loc 1 240 3 is_stmt 1 view .LVU124
+ 240:Core/Src/main.c ****   {
+ 493              		.loc 1 240 46 is_stmt 0 view .LVU125
+ 494 0008 031F     		subs	r3, r0, #4
+ARM GAS  C:\Users\BURA~1\AppData\Local\Temp\ccXPM90S.s 			page 19
+
+
+ 495 000a 9BB2     		uxth	r3, r3
+ 240:Core/Src/main.c ****   {
+ 496              		.loc 1 240 6 view .LVU126
+ 497 000c 032B     		cmp	r3, #3
+ 498 000e 01D8     		bhi	.L26
+ 245:Core/Src/main.c **** }
+ 499              		.loc 1 245 3 is_stmt 1 view .LVU127
+ 245:Core/Src/main.c **** }
+ 500              		.loc 1 245 10 is_stmt 0 view .LVU128
+ 501 0010 C0B2     		uxtb	r0, r0
+ 502              	.LVL26:
+ 503              	.L24:
+ 246:Core/Src/main.c **** 
+ 504              		.loc 1 246 1 view .LVU129
+ 505 0012 08BD     		pop	{r3, pc}
+ 506              	.LVL27:
+ 507              	.L26:
+ 242:Core/Src/main.c ****     return BLINK_COUNT_DEFAULT;
+ 508              		.loc 1 242 5 is_stmt 1 view .LVU130
+ 509 0014 0420     		movs	r0, #4
+ 510              	.LVL28:
+ 242:Core/Src/main.c ****     return BLINK_COUNT_DEFAULT;
+ 511              		.loc 1 242 5 is_stmt 0 view .LVU131
+ 512 0016 FFF7FEFF 		bl	Flash_WriteBlinkCount
+ 513              	.LVL29:
+ 243:Core/Src/main.c ****   }
+ 514              		.loc 1 243 5 is_stmt 1 view .LVU132
+ 243:Core/Src/main.c ****   }
+ 515              		.loc 1 243 12 is_stmt 0 view .LVU133
+ 516 001a 0420     		movs	r0, #4
+ 517 001c F9E7     		b	.L24
+ 518              	.L28:
+ 519 001e 00BF     		.align	2
+ 520              	.L27:
+ 521 0020 00FC0008 		.word	134282240
+ 522              		.cfi_endproc
+ 523              	.LFE69:
+ 525              		.section	.text.FactoryReset,"ax",%progbits
+ 526              		.align	1
+ 527              		.global	FactoryReset
+ 528              		.syntax unified
+ 529              		.thumb
+ 530              		.thumb_func
+ 532              	FactoryReset:
+ 533              	.LFB71:
+ 271:Core/Src/main.c ****   blink_count = BLINK_COUNT_DEFAULT;
+ 534              		.loc 1 271 1 is_stmt 1 view -0
+ 535              		.cfi_startproc
+ 536              		@ args = 0, pretend = 0, frame = 0
+ 537              		@ frame_needed = 0, uses_anonymous_args = 0
+ 538 0000 08B5     		push	{r3, lr}
+ 539              	.LCFI9:
+ 540              		.cfi_def_cfa_offset 8
+ 541              		.cfi_offset 3, -8
+ 542              		.cfi_offset 14, -4
+ 272:Core/Src/main.c ****   Flash_WriteBlinkCount(BLINK_COUNT_DEFAULT);
+ 543              		.loc 1 272 3 view .LVU135
+ARM GAS  C:\Users\BURA~1\AppData\Local\Temp\ccXPM90S.s 			page 20
+
+
+ 272:Core/Src/main.c ****   Flash_WriteBlinkCount(BLINK_COUNT_DEFAULT);
+ 544              		.loc 1 272 15 is_stmt 0 view .LVU136
+ 545 0002 0420     		movs	r0, #4
+ 546 0004 054B     		ldr	r3, .L31
+ 547 0006 1870     		strb	r0, [r3]
+ 273:Core/Src/main.c ****   blink_index = 0;
+ 548              		.loc 1 273 3 is_stmt 1 view .LVU137
+ 549 0008 FFF7FEFF 		bl	Flash_WriteBlinkCount
+ 550              	.LVL30:
+ 274:Core/Src/main.c ****   led_state   = STATE_BLINKING;
+ 551              		.loc 1 274 3 view .LVU138
+ 274:Core/Src/main.c ****   led_state   = STATE_BLINKING;
+ 552              		.loc 1 274 15 is_stmt 0 view .LVU139
+ 553 000c 0023     		movs	r3, #0
+ 554 000e 044A     		ldr	r2, .L31+4
+ 555 0010 1370     		strb	r3, [r2]
+ 275:Core/Src/main.c ****   off_count   = 0;
+ 556              		.loc 1 275 3 is_stmt 1 view .LVU140
+ 275:Core/Src/main.c ****   off_count   = 0;
+ 557              		.loc 1 275 15 is_stmt 0 view .LVU141
+ 558 0012 044A     		ldr	r2, .L31+8
+ 559 0014 1370     		strb	r3, [r2]
+ 276:Core/Src/main.c **** }
+ 560              		.loc 1 276 3 is_stmt 1 view .LVU142
+ 276:Core/Src/main.c **** }
+ 561              		.loc 1 276 15 is_stmt 0 view .LVU143
+ 562 0016 044A     		ldr	r2, .L31+12
+ 563 0018 1370     		strb	r3, [r2]
+ 277:Core/Src/main.c **** /* USER CODE END 4 */
+ 564              		.loc 1 277 1 view .LVU144
+ 565 001a 08BD     		pop	{r3, pc}
+ 566              	.L32:
+ 567              		.align	2
+ 568              	.L31:
+ 569 001c 00000000 		.word	blink_count
+ 570 0020 00000000 		.word	blink_index
+ 571 0024 00000000 		.word	led_state
+ 572 0028 00000000 		.word	off_count
+ 573              		.cfi_endproc
+ 574              	.LFE71:
+ 576              		.section	.text.Error_Handler,"ax",%progbits
+ 577              		.align	1
+ 578              		.global	Error_Handler
+ 579              		.syntax unified
+ 580              		.thumb
+ 581              		.thumb_func
+ 583              	Error_Handler:
+ 584              	.LFB75:
+ 325:Core/Src/main.c **** 
+ 326:Core/Src/main.c **** /* ============================================================
+ 327:Core/Src/main.c ****  *  TIM2 INIT  –  (a)  1 sn interrupt
+ 328:Core/Src/main.c ****  *  72 MHz / (7199+1) / (9999+1) = 1 Hz
+ 329:Core/Src/main.c ****  * ============================================================ */
+ 330:Core/Src/main.c **** static void MX_TIM2_Init(void)
+ 331:Core/Src/main.c **** {
+ 332:Core/Src/main.c ****   /* USER CODE BEGIN TIM2_Init 0 */
+ 333:Core/Src/main.c ****   /* USER CODE END TIM2_Init 0 */
+ARM GAS  C:\Users\BURA~1\AppData\Local\Temp\ccXPM90S.s 			page 21
+
+
+ 334:Core/Src/main.c **** 
+ 335:Core/Src/main.c ****   TIM_ClockConfigTypeDef sClockSourceConfig = {0};
+ 336:Core/Src/main.c ****   TIM_MasterConfigTypeDef sMasterConfig = {0};
+ 337:Core/Src/main.c **** 
+ 338:Core/Src/main.c ****   /* USER CODE BEGIN TIM2_Init 1 */
+ 339:Core/Src/main.c ****   /* USER CODE END TIM2_Init 1 */
+ 340:Core/Src/main.c **** 
+ 341:Core/Src/main.c ****   htim2.Instance               = TIM2;
+ 342:Core/Src/main.c ****   htim2.Init.Prescaler         = 7199;
+ 343:Core/Src/main.c ****   htim2.Init.CounterMode       = TIM_COUNTERMODE_UP;
+ 344:Core/Src/main.c ****   htim2.Init.Period            = 4999;
+ 345:Core/Src/main.c ****   htim2.Init.ClockDivision     = TIM_CLOCKDIVISION_DIV1;
+ 346:Core/Src/main.c ****   htim2.Init.AutoReloadPreload = TIM_AUTORELOAD_PRELOAD_ENABLE;
+ 347:Core/Src/main.c ****   if (HAL_TIM_Base_Init(&htim2) != HAL_OK) { Error_Handler(); }
+ 348:Core/Src/main.c **** 
+ 349:Core/Src/main.c ****   sClockSourceConfig.ClockSource = TIM_CLOCKSOURCE_INTERNAL;
+ 350:Core/Src/main.c ****   if (HAL_TIM_ConfigClockSource(&htim2, &sClockSourceConfig) != HAL_OK) { Error_Handler(); }
+ 351:Core/Src/main.c **** 
+ 352:Core/Src/main.c ****   sMasterConfig.MasterOutputTrigger = TIM_TRGO_RESET;
+ 353:Core/Src/main.c ****   sMasterConfig.MasterSlaveMode     = TIM_MASTERSLAVEMODE_DISABLE;
+ 354:Core/Src/main.c ****   if (HAL_TIMEx_MasterConfigSynchronization(&htim2, &sMasterConfig) != HAL_OK) { Error_Handler(); }
+ 355:Core/Src/main.c **** 
+ 356:Core/Src/main.c ****   /* USER CODE BEGIN TIM2_Init 2 */
+ 357:Core/Src/main.c ****   HAL_NVIC_SetPriority(TIM2_IRQn, 0, 0);
+ 358:Core/Src/main.c ****   HAL_NVIC_EnableIRQ(TIM2_IRQn);
+ 359:Core/Src/main.c ****   /* USER CODE END TIM2_Init 2 */
+ 360:Core/Src/main.c **** }
+ 361:Core/Src/main.c **** 
+ 362:Core/Src/main.c **** /* ============================================================
+ 363:Core/Src/main.c ****  *  TIM3 INIT  –  (kullanilmiyor, CubeMX tarafindan oluşturuldu)
+ 364:Core/Src/main.c ****  * ============================================================ */
+ 365:Core/Src/main.c **** static void MX_TIM3_Init(void)
+ 366:Core/Src/main.c **** {
+ 367:Core/Src/main.c ****   /* USER CODE BEGIN TIM3_Init 0 */
+ 368:Core/Src/main.c ****   /* USER CODE END TIM3_Init 0 */
+ 369:Core/Src/main.c **** 
+ 370:Core/Src/main.c ****   TIM_ClockConfigTypeDef sClockSourceConfig = {0};
+ 371:Core/Src/main.c ****   TIM_MasterConfigTypeDef sMasterConfig = {0};
+ 372:Core/Src/main.c **** 
+ 373:Core/Src/main.c ****   /* USER CODE BEGIN TIM3_Init 1 */
+ 374:Core/Src/main.c ****   /* USER CODE END TIM3_Init 1 */
+ 375:Core/Src/main.c **** 
+ 376:Core/Src/main.c ****   htim3.Instance               = TIM3;
+ 377:Core/Src/main.c ****   htim3.Init.Prescaler         = 71;
+ 378:Core/Src/main.c ****   htim3.Init.CounterMode       = TIM_COUNTERMODE_UP;
+ 379:Core/Src/main.c ****   htim3.Init.Period            = 4999;
+ 380:Core/Src/main.c ****   htim3.Init.ClockDivision     = TIM_CLOCKDIVISION_DIV1;
+ 381:Core/Src/main.c ****   htim3.Init.AutoReloadPreload = TIM_AUTORELOAD_PRELOAD_DISABLE;
+ 382:Core/Src/main.c ****   if (HAL_TIM_Base_Init(&htim3) != HAL_OK) { Error_Handler(); }
+ 383:Core/Src/main.c **** 
+ 384:Core/Src/main.c ****   sClockSourceConfig.ClockSource = TIM_CLOCKSOURCE_INTERNAL;
+ 385:Core/Src/main.c ****   if (HAL_TIM_ConfigClockSource(&htim3, &sClockSourceConfig) != HAL_OK) { Error_Handler(); }
+ 386:Core/Src/main.c **** 
+ 387:Core/Src/main.c ****   sMasterConfig.MasterOutputTrigger = TIM_TRGO_RESET;
+ 388:Core/Src/main.c ****   sMasterConfig.MasterSlaveMode     = TIM_MASTERSLAVEMODE_DISABLE;
+ 389:Core/Src/main.c ****   if (HAL_TIMEx_MasterConfigSynchronization(&htim3, &sMasterConfig) != HAL_OK) { Error_Handler(); }
+ 390:Core/Src/main.c **** 
+ARM GAS  C:\Users\BURA~1\AppData\Local\Temp\ccXPM90S.s 			page 22
+
+
+ 391:Core/Src/main.c ****   /* USER CODE BEGIN TIM3_Init 2 */
+ 392:Core/Src/main.c ****   /* USER CODE END TIM3_Init 2 */
+ 393:Core/Src/main.c **** }
+ 394:Core/Src/main.c **** 
+ 395:Core/Src/main.c **** void Error_Handler(void)
+ 396:Core/Src/main.c **** {
+ 585              		.loc 1 396 1 is_stmt 1 view -0
+ 586              		.cfi_startproc
+ 587              		@ Volatile: function does not return.
+ 588              		@ args = 0, pretend = 0, frame = 0
+ 589              		@ frame_needed = 0, uses_anonymous_args = 0
+ 590              		@ link register save eliminated.
+ 397:Core/Src/main.c ****   /* USER CODE BEGIN Error_Handler_Debug */
+ 398:Core/Src/main.c ****   __disable_irq();
+ 591              		.loc 1 398 3 view .LVU146
+ 592              	.LBB16:
+ 593              	.LBI16:
+ 140:Drivers/CMSIS/Include/cmsis_gcc.h **** {
+ 594              		.loc 2 140 27 view .LVU147
+ 595              	.LBB17:
+ 596              		.loc 2 142 3 view .LVU148
+ 597              		.syntax unified
+ 598              	@ 142 "Drivers/CMSIS/Include/cmsis_gcc.h" 1
+ 599 0000 72B6     		cpsid i
+ 600              	@ 0 "" 2
+ 601              		.thumb
+ 602              		.syntax unified
+ 603              	.L34:
+ 604              	.LBE17:
+ 605              	.LBE16:
+ 399:Core/Src/main.c ****   while (1) {}
+ 606              		.loc 1 399 3 view .LVU149
+ 607              		.loc 1 399 14 view .LVU150
+ 608              		.loc 1 399 9 view .LVU151
+ 609 0002 FEE7     		b	.L34
+ 610              		.cfi_endproc
+ 611              	.LFE75:
+ 613              		.section	.text.MX_TIM2_Init,"ax",%progbits
+ 614              		.align	1
+ 615              		.syntax unified
+ 616              		.thumb
+ 617              		.thumb_func
+ 619              	MX_TIM2_Init:
+ 620              	.LFB73:
+ 331:Core/Src/main.c ****   /* USER CODE BEGIN TIM2_Init 0 */
+ 621              		.loc 1 331 1 view -0
+ 622              		.cfi_startproc
+ 623              		@ args = 0, pretend = 0, frame = 24
+ 624              		@ frame_needed = 0, uses_anonymous_args = 0
+ 625 0000 00B5     		push	{lr}
+ 626              	.LCFI10:
+ 627              		.cfi_def_cfa_offset 4
+ 628              		.cfi_offset 14, -4
+ 629 0002 87B0     		sub	sp, sp, #28
+ 630              	.LCFI11:
+ 631              		.cfi_def_cfa_offset 32
+ 335:Core/Src/main.c ****   TIM_MasterConfigTypeDef sMasterConfig = {0};
+ARM GAS  C:\Users\BURA~1\AppData\Local\Temp\ccXPM90S.s 			page 23
+
+
+ 632              		.loc 1 335 3 view .LVU153
+ 335:Core/Src/main.c ****   TIM_MasterConfigTypeDef sMasterConfig = {0};
+ 633              		.loc 1 335 26 is_stmt 0 view .LVU154
+ 634 0004 0023     		movs	r3, #0
+ 635 0006 0293     		str	r3, [sp, #8]
+ 636 0008 0393     		str	r3, [sp, #12]
+ 637 000a 0493     		str	r3, [sp, #16]
+ 638 000c 0593     		str	r3, [sp, #20]
+ 336:Core/Src/main.c **** 
+ 639              		.loc 1 336 3 is_stmt 1 view .LVU155
+ 336:Core/Src/main.c **** 
+ 640              		.loc 1 336 27 is_stmt 0 view .LVU156
+ 641 000e 0093     		str	r3, [sp]
+ 642 0010 0193     		str	r3, [sp, #4]
+ 341:Core/Src/main.c ****   htim2.Init.Prescaler         = 7199;
+ 643              		.loc 1 341 3 is_stmt 1 view .LVU157
+ 341:Core/Src/main.c ****   htim2.Init.Prescaler         = 7199;
+ 644              		.loc 1 341 32 is_stmt 0 view .LVU158
+ 645 0012 1848     		ldr	r0, .L43
+ 646 0014 4FF08042 		mov	r2, #1073741824
+ 647 0018 0260     		str	r2, [r0]
+ 342:Core/Src/main.c ****   htim2.Init.CounterMode       = TIM_COUNTERMODE_UP;
+ 648              		.loc 1 342 3 is_stmt 1 view .LVU159
+ 342:Core/Src/main.c ****   htim2.Init.CounterMode       = TIM_COUNTERMODE_UP;
+ 649              		.loc 1 342 32 is_stmt 0 view .LVU160
+ 650 001a 41F61F42 		movw	r2, #7199
+ 651 001e 4260     		str	r2, [r0, #4]
+ 343:Core/Src/main.c ****   htim2.Init.Period            = 4999;
+ 652              		.loc 1 343 3 is_stmt 1 view .LVU161
+ 343:Core/Src/main.c ****   htim2.Init.Period            = 4999;
+ 653              		.loc 1 343 32 is_stmt 0 view .LVU162
+ 654 0020 8360     		str	r3, [r0, #8]
+ 344:Core/Src/main.c ****   htim2.Init.ClockDivision     = TIM_CLOCKDIVISION_DIV1;
+ 655              		.loc 1 344 3 is_stmt 1 view .LVU163
+ 344:Core/Src/main.c ****   htim2.Init.ClockDivision     = TIM_CLOCKDIVISION_DIV1;
+ 656              		.loc 1 344 32 is_stmt 0 view .LVU164
+ 657 0022 41F28732 		movw	r2, #4999
+ 658 0026 C260     		str	r2, [r0, #12]
+ 345:Core/Src/main.c ****   htim2.Init.AutoReloadPreload = TIM_AUTORELOAD_PRELOAD_ENABLE;
+ 659              		.loc 1 345 3 is_stmt 1 view .LVU165
+ 345:Core/Src/main.c ****   htim2.Init.AutoReloadPreload = TIM_AUTORELOAD_PRELOAD_ENABLE;
+ 660              		.loc 1 345 32 is_stmt 0 view .LVU166
+ 661 0028 0361     		str	r3, [r0, #16]
+ 346:Core/Src/main.c ****   if (HAL_TIM_Base_Init(&htim2) != HAL_OK) { Error_Handler(); }
+ 662              		.loc 1 346 3 is_stmt 1 view .LVU167
+ 346:Core/Src/main.c ****   if (HAL_TIM_Base_Init(&htim2) != HAL_OK) { Error_Handler(); }
+ 663              		.loc 1 346 32 is_stmt 0 view .LVU168
+ 664 002a 8023     		movs	r3, #128
+ 665 002c 8361     		str	r3, [r0, #24]
+ 347:Core/Src/main.c **** 
+ 666              		.loc 1 347 3 is_stmt 1 view .LVU169
+ 347:Core/Src/main.c **** 
+ 667              		.loc 1 347 7 is_stmt 0 view .LVU170
+ 668 002e FFF7FEFF 		bl	HAL_TIM_Base_Init
+ 669              	.LVL31:
+ 347:Core/Src/main.c **** 
+ 670              		.loc 1 347 6 discriminator 1 view .LVU171
+ARM GAS  C:\Users\BURA~1\AppData\Local\Temp\ccXPM90S.s 			page 24
+
+
+ 671 0032 C8B9     		cbnz	r0, .L40
+ 349:Core/Src/main.c ****   if (HAL_TIM_ConfigClockSource(&htim2, &sClockSourceConfig) != HAL_OK) { Error_Handler(); }
+ 672              		.loc 1 349 3 is_stmt 1 view .LVU172
+ 349:Core/Src/main.c ****   if (HAL_TIM_ConfigClockSource(&htim2, &sClockSourceConfig) != HAL_OK) { Error_Handler(); }
+ 673              		.loc 1 349 34 is_stmt 0 view .LVU173
+ 674 0034 4FF48053 		mov	r3, #4096
+ 675 0038 0293     		str	r3, [sp, #8]
+ 350:Core/Src/main.c **** 
+ 676              		.loc 1 350 3 is_stmt 1 view .LVU174
+ 350:Core/Src/main.c **** 
+ 677              		.loc 1 350 7 is_stmt 0 view .LVU175
+ 678 003a 02A9     		add	r1, sp, #8
+ 679 003c 0D48     		ldr	r0, .L43
+ 680 003e FFF7FEFF 		bl	HAL_TIM_ConfigClockSource
+ 681              	.LVL32:
+ 350:Core/Src/main.c **** 
+ 682              		.loc 1 350 6 discriminator 1 view .LVU176
+ 683 0042 98B9     		cbnz	r0, .L41
+ 352:Core/Src/main.c ****   sMasterConfig.MasterSlaveMode     = TIM_MASTERSLAVEMODE_DISABLE;
+ 684              		.loc 1 352 3 is_stmt 1 view .LVU177
+ 352:Core/Src/main.c ****   sMasterConfig.MasterSlaveMode     = TIM_MASTERSLAVEMODE_DISABLE;
+ 685              		.loc 1 352 37 is_stmt 0 view .LVU178
+ 686 0044 0023     		movs	r3, #0
+ 687 0046 0093     		str	r3, [sp]
+ 353:Core/Src/main.c ****   if (HAL_TIMEx_MasterConfigSynchronization(&htim2, &sMasterConfig) != HAL_OK) { Error_Handler(); }
+ 688              		.loc 1 353 3 is_stmt 1 view .LVU179
+ 353:Core/Src/main.c ****   if (HAL_TIMEx_MasterConfigSynchronization(&htim2, &sMasterConfig) != HAL_OK) { Error_Handler(); }
+ 689              		.loc 1 353 37 is_stmt 0 view .LVU180
+ 690 0048 0193     		str	r3, [sp, #4]
+ 354:Core/Src/main.c **** 
+ 691              		.loc 1 354 3 is_stmt 1 view .LVU181
+ 354:Core/Src/main.c **** 
+ 692              		.loc 1 354 7 is_stmt 0 view .LVU182
+ 693 004a 6946     		mov	r1, sp
+ 694 004c 0948     		ldr	r0, .L43
+ 695 004e FFF7FEFF 		bl	HAL_TIMEx_MasterConfigSynchronization
+ 696              	.LVL33:
+ 354:Core/Src/main.c **** 
+ 697              		.loc 1 354 6 discriminator 1 view .LVU183
+ 698 0052 68B9     		cbnz	r0, .L42
+ 357:Core/Src/main.c ****   HAL_NVIC_EnableIRQ(TIM2_IRQn);
+ 699              		.loc 1 357 3 is_stmt 1 view .LVU184
+ 700 0054 0022     		movs	r2, #0
+ 701 0056 1146     		mov	r1, r2
+ 702 0058 1C20     		movs	r0, #28
+ 703 005a FFF7FEFF 		bl	HAL_NVIC_SetPriority
+ 704              	.LVL34:
+ 358:Core/Src/main.c ****   /* USER CODE END TIM2_Init 2 */
+ 705              		.loc 1 358 3 view .LVU185
+ 706 005e 1C20     		movs	r0, #28
+ 707 0060 FFF7FEFF 		bl	HAL_NVIC_EnableIRQ
+ 708              	.LVL35:
+ 360:Core/Src/main.c **** 
+ 709              		.loc 1 360 1 is_stmt 0 view .LVU186
+ 710 0064 07B0     		add	sp, sp, #28
+ 711              	.LCFI12:
+ 712              		.cfi_remember_state
+ARM GAS  C:\Users\BURA~1\AppData\Local\Temp\ccXPM90S.s 			page 25
+
+
+ 713              		.cfi_def_cfa_offset 4
+ 714              		@ sp needed
+ 715 0066 00BD     		pop	{pc}
+ 716              	.L40:
+ 717              	.LCFI13:
+ 718              		.cfi_restore_state
+ 347:Core/Src/main.c **** 
+ 719              		.loc 1 347 46 is_stmt 1 discriminator 1 view .LVU187
+ 720 0068 FFF7FEFF 		bl	Error_Handler
+ 721              	.LVL36:
+ 722              	.L41:
+ 350:Core/Src/main.c **** 
+ 723              		.loc 1 350 75 discriminator 1 view .LVU188
+ 724 006c FFF7FEFF 		bl	Error_Handler
+ 725              	.LVL37:
+ 726              	.L42:
+ 354:Core/Src/main.c **** 
+ 727              		.loc 1 354 82 discriminator 1 view .LVU189
+ 728 0070 FFF7FEFF 		bl	Error_Handler
+ 729              	.LVL38:
+ 730              	.L44:
+ 731              		.align	2
+ 732              	.L43:
+ 733 0074 00000000 		.word	htim2
+ 734              		.cfi_endproc
+ 735              	.LFE73:
+ 737              		.section	.text.MX_TIM3_Init,"ax",%progbits
+ 738              		.align	1
+ 739              		.syntax unified
+ 740              		.thumb
+ 741              		.thumb_func
+ 743              	MX_TIM3_Init:
+ 744              	.LFB74:
+ 366:Core/Src/main.c ****   /* USER CODE BEGIN TIM3_Init 0 */
+ 745              		.loc 1 366 1 view -0
+ 746              		.cfi_startproc
+ 747              		@ args = 0, pretend = 0, frame = 24
+ 748              		@ frame_needed = 0, uses_anonymous_args = 0
+ 749 0000 00B5     		push	{lr}
+ 750              	.LCFI14:
+ 751              		.cfi_def_cfa_offset 4
+ 752              		.cfi_offset 14, -4
+ 753 0002 87B0     		sub	sp, sp, #28
+ 754              	.LCFI15:
+ 755              		.cfi_def_cfa_offset 32
+ 370:Core/Src/main.c ****   TIM_MasterConfigTypeDef sMasterConfig = {0};
+ 756              		.loc 1 370 3 view .LVU191
+ 370:Core/Src/main.c ****   TIM_MasterConfigTypeDef sMasterConfig = {0};
+ 757              		.loc 1 370 26 is_stmt 0 view .LVU192
+ 758 0004 0023     		movs	r3, #0
+ 759 0006 0293     		str	r3, [sp, #8]
+ 760 0008 0393     		str	r3, [sp, #12]
+ 761 000a 0493     		str	r3, [sp, #16]
+ 762 000c 0593     		str	r3, [sp, #20]
+ 371:Core/Src/main.c **** 
+ 763              		.loc 1 371 3 is_stmt 1 view .LVU193
+ 371:Core/Src/main.c **** 
+ARM GAS  C:\Users\BURA~1\AppData\Local\Temp\ccXPM90S.s 			page 26
+
+
+ 764              		.loc 1 371 27 is_stmt 0 view .LVU194
+ 765 000e 0093     		str	r3, [sp]
+ 766 0010 0193     		str	r3, [sp, #4]
+ 376:Core/Src/main.c ****   htim3.Init.Prescaler         = 71;
+ 767              		.loc 1 376 3 is_stmt 1 view .LVU195
+ 376:Core/Src/main.c ****   htim3.Init.Prescaler         = 71;
+ 768              		.loc 1 376 32 is_stmt 0 view .LVU196
+ 769 0012 1348     		ldr	r0, .L53
+ 770 0014 134A     		ldr	r2, .L53+4
+ 771 0016 0260     		str	r2, [r0]
+ 377:Core/Src/main.c ****   htim3.Init.CounterMode       = TIM_COUNTERMODE_UP;
+ 772              		.loc 1 377 3 is_stmt 1 view .LVU197
+ 377:Core/Src/main.c ****   htim3.Init.CounterMode       = TIM_COUNTERMODE_UP;
+ 773              		.loc 1 377 32 is_stmt 0 view .LVU198
+ 774 0018 4722     		movs	r2, #71
+ 775 001a 4260     		str	r2, [r0, #4]
+ 378:Core/Src/main.c ****   htim3.Init.Period            = 4999;
+ 776              		.loc 1 378 3 is_stmt 1 view .LVU199
+ 378:Core/Src/main.c ****   htim3.Init.Period            = 4999;
+ 777              		.loc 1 378 32 is_stmt 0 view .LVU200
+ 778 001c 8360     		str	r3, [r0, #8]
+ 379:Core/Src/main.c ****   htim3.Init.ClockDivision     = TIM_CLOCKDIVISION_DIV1;
+ 779              		.loc 1 379 3 is_stmt 1 view .LVU201
+ 379:Core/Src/main.c ****   htim3.Init.ClockDivision     = TIM_CLOCKDIVISION_DIV1;
+ 780              		.loc 1 379 32 is_stmt 0 view .LVU202
+ 781 001e 41F28732 		movw	r2, #4999
+ 782 0022 C260     		str	r2, [r0, #12]
+ 380:Core/Src/main.c ****   htim3.Init.AutoReloadPreload = TIM_AUTORELOAD_PRELOAD_DISABLE;
+ 783              		.loc 1 380 3 is_stmt 1 view .LVU203
+ 380:Core/Src/main.c ****   htim3.Init.AutoReloadPreload = TIM_AUTORELOAD_PRELOAD_DISABLE;
+ 784              		.loc 1 380 32 is_stmt 0 view .LVU204
+ 785 0024 0361     		str	r3, [r0, #16]
+ 381:Core/Src/main.c ****   if (HAL_TIM_Base_Init(&htim3) != HAL_OK) { Error_Handler(); }
+ 786              		.loc 1 381 3 is_stmt 1 view .LVU205
+ 381:Core/Src/main.c ****   if (HAL_TIM_Base_Init(&htim3) != HAL_OK) { Error_Handler(); }
+ 787              		.loc 1 381 32 is_stmt 0 view .LVU206
+ 788 0026 8361     		str	r3, [r0, #24]
+ 382:Core/Src/main.c **** 
+ 789              		.loc 1 382 3 is_stmt 1 view .LVU207
+ 382:Core/Src/main.c **** 
+ 790              		.loc 1 382 7 is_stmt 0 view .LVU208
+ 791 0028 FFF7FEFF 		bl	HAL_TIM_Base_Init
+ 792              	.LVL39:
+ 382:Core/Src/main.c **** 
+ 793              		.loc 1 382 6 discriminator 1 view .LVU209
+ 794 002c 88B9     		cbnz	r0, .L50
+ 384:Core/Src/main.c ****   if (HAL_TIM_ConfigClockSource(&htim3, &sClockSourceConfig) != HAL_OK) { Error_Handler(); }
+ 795              		.loc 1 384 3 is_stmt 1 view .LVU210
+ 384:Core/Src/main.c ****   if (HAL_TIM_ConfigClockSource(&htim3, &sClockSourceConfig) != HAL_OK) { Error_Handler(); }
+ 796              		.loc 1 384 34 is_stmt 0 view .LVU211
+ 797 002e 4FF48053 		mov	r3, #4096
+ 798 0032 0293     		str	r3, [sp, #8]
+ 385:Core/Src/main.c **** 
+ 799              		.loc 1 385 3 is_stmt 1 view .LVU212
+ 385:Core/Src/main.c **** 
+ 800              		.loc 1 385 7 is_stmt 0 view .LVU213
+ 801 0034 02A9     		add	r1, sp, #8
+ARM GAS  C:\Users\BURA~1\AppData\Local\Temp\ccXPM90S.s 			page 27
+
+
+ 802 0036 0A48     		ldr	r0, .L53
+ 803 0038 FFF7FEFF 		bl	HAL_TIM_ConfigClockSource
+ 804              	.LVL40:
+ 385:Core/Src/main.c **** 
+ 805              		.loc 1 385 6 discriminator 1 view .LVU214
+ 806 003c 58B9     		cbnz	r0, .L51
+ 387:Core/Src/main.c ****   sMasterConfig.MasterSlaveMode     = TIM_MASTERSLAVEMODE_DISABLE;
+ 807              		.loc 1 387 3 is_stmt 1 view .LVU215
+ 387:Core/Src/main.c ****   sMasterConfig.MasterSlaveMode     = TIM_MASTERSLAVEMODE_DISABLE;
+ 808              		.loc 1 387 37 is_stmt 0 view .LVU216
+ 809 003e 0023     		movs	r3, #0
+ 810 0040 0093     		str	r3, [sp]
+ 388:Core/Src/main.c ****   if (HAL_TIMEx_MasterConfigSynchronization(&htim3, &sMasterConfig) != HAL_OK) { Error_Handler(); }
+ 811              		.loc 1 388 3 is_stmt 1 view .LVU217
+ 388:Core/Src/main.c ****   if (HAL_TIMEx_MasterConfigSynchronization(&htim3, &sMasterConfig) != HAL_OK) { Error_Handler(); }
+ 812              		.loc 1 388 37 is_stmt 0 view .LVU218
+ 813 0042 0193     		str	r3, [sp, #4]
+ 389:Core/Src/main.c **** 
+ 814              		.loc 1 389 3 is_stmt 1 view .LVU219
+ 389:Core/Src/main.c **** 
+ 815              		.loc 1 389 7 is_stmt 0 view .LVU220
+ 816 0044 6946     		mov	r1, sp
+ 817 0046 0648     		ldr	r0, .L53
+ 818 0048 FFF7FEFF 		bl	HAL_TIMEx_MasterConfigSynchronization
+ 819              	.LVL41:
+ 389:Core/Src/main.c **** 
+ 820              		.loc 1 389 6 discriminator 1 view .LVU221
+ 821 004c 28B9     		cbnz	r0, .L52
+ 393:Core/Src/main.c **** 
+ 822              		.loc 1 393 1 view .LVU222
+ 823 004e 07B0     		add	sp, sp, #28
+ 824              	.LCFI16:
+ 825              		.cfi_remember_state
+ 826              		.cfi_def_cfa_offset 4
+ 827              		@ sp needed
+ 828 0050 00BD     		pop	{pc}
+ 829              	.L50:
+ 830              	.LCFI17:
+ 831              		.cfi_restore_state
+ 382:Core/Src/main.c **** 
+ 832              		.loc 1 382 46 is_stmt 1 discriminator 1 view .LVU223
+ 833 0052 FFF7FEFF 		bl	Error_Handler
+ 834              	.LVL42:
+ 835              	.L51:
+ 385:Core/Src/main.c **** 
+ 836              		.loc 1 385 75 discriminator 1 view .LVU224
+ 837 0056 FFF7FEFF 		bl	Error_Handler
+ 838              	.LVL43:
+ 839              	.L52:
+ 389:Core/Src/main.c **** 
+ 840              		.loc 1 389 82 discriminator 1 view .LVU225
+ 841 005a FFF7FEFF 		bl	Error_Handler
+ 842              	.LVL44:
+ 843              	.L54:
+ 844 005e 00BF     		.align	2
+ 845              	.L53:
+ 846 0060 00000000 		.word	htim3
+ARM GAS  C:\Users\BURA~1\AppData\Local\Temp\ccXPM90S.s 			page 28
+
+
+ 847 0064 00040040 		.word	1073742848
+ 848              		.cfi_endproc
+ 849              	.LFE74:
+ 851              		.section	.text.SystemClock_Config,"ax",%progbits
+ 852              		.align	1
+ 853              		.global	SystemClock_Config
+ 854              		.syntax unified
+ 855              		.thumb
+ 856              		.thumb_func
+ 858              	SystemClock_Config:
+ 859              	.LFB66:
+ 158:Core/Src/main.c ****   RCC_OscInitTypeDef RCC_OscInitStruct = {0};
+ 860              		.loc 1 158 1 view -0
+ 861              		.cfi_startproc
+ 862              		@ args = 0, pretend = 0, frame = 64
+ 863              		@ frame_needed = 0, uses_anonymous_args = 0
+ 864 0000 10B5     		push	{r4, lr}
+ 865              	.LCFI18:
+ 866              		.cfi_def_cfa_offset 8
+ 867              		.cfi_offset 4, -8
+ 868              		.cfi_offset 14, -4
+ 869 0002 90B0     		sub	sp, sp, #64
+ 870              	.LCFI19:
+ 871              		.cfi_def_cfa_offset 72
+ 159:Core/Src/main.c ****   RCC_ClkInitTypeDef RCC_ClkInitStruct = {0};
+ 872              		.loc 1 159 3 view .LVU227
+ 159:Core/Src/main.c ****   RCC_ClkInitTypeDef RCC_ClkInitStruct = {0};
+ 873              		.loc 1 159 22 is_stmt 0 view .LVU228
+ 874 0004 06AC     		add	r4, sp, #24
+ 875 0006 2822     		movs	r2, #40
+ 876 0008 0021     		movs	r1, #0
+ 877 000a 2046     		mov	r0, r4
+ 878 000c FFF7FEFF 		bl	memset
+ 879              	.LVL45:
+ 160:Core/Src/main.c **** 
+ 880              		.loc 1 160 3 is_stmt 1 view .LVU229
+ 160:Core/Src/main.c **** 
+ 881              		.loc 1 160 22 is_stmt 0 view .LVU230
+ 882 0010 0023     		movs	r3, #0
+ 883 0012 0193     		str	r3, [sp, #4]
+ 884 0014 0293     		str	r3, [sp, #8]
+ 885 0016 0393     		str	r3, [sp, #12]
+ 886 0018 0493     		str	r3, [sp, #16]
+ 887 001a 0593     		str	r3, [sp, #20]
+ 162:Core/Src/main.c ****   RCC_OscInitStruct.HSEState        = RCC_HSE_ON;
+ 888              		.loc 1 162 3 is_stmt 1 view .LVU231
+ 162:Core/Src/main.c ****   RCC_OscInitStruct.HSEState        = RCC_HSE_ON;
+ 889              		.loc 1 162 37 is_stmt 0 view .LVU232
+ 890 001c 0122     		movs	r2, #1
+ 891 001e 0692     		str	r2, [sp, #24]
+ 163:Core/Src/main.c ****   RCC_OscInitStruct.HSEPredivValue  = RCC_HSE_PREDIV_DIV1;
+ 892              		.loc 1 163 3 is_stmt 1 view .LVU233
+ 163:Core/Src/main.c ****   RCC_OscInitStruct.HSEPredivValue  = RCC_HSE_PREDIV_DIV1;
+ 893              		.loc 1 163 37 is_stmt 0 view .LVU234
+ 894 0020 4FF48033 		mov	r3, #65536
+ 895 0024 0793     		str	r3, [sp, #28]
+ 164:Core/Src/main.c ****   RCC_OscInitStruct.HSIState        = RCC_HSI_ON;
+ARM GAS  C:\Users\BURA~1\AppData\Local\Temp\ccXPM90S.s 			page 29
+
+
+ 896              		.loc 1 164 3 is_stmt 1 view .LVU235
+ 165:Core/Src/main.c ****   RCC_OscInitStruct.PLL.PLLState    = RCC_PLL_ON;
+ 897              		.loc 1 165 3 view .LVU236
+ 165:Core/Src/main.c ****   RCC_OscInitStruct.PLL.PLLState    = RCC_PLL_ON;
+ 898              		.loc 1 165 37 is_stmt 0 view .LVU237
+ 899 0026 0A92     		str	r2, [sp, #40]
+ 166:Core/Src/main.c ****   RCC_OscInitStruct.PLL.PLLSource   = RCC_PLLSOURCE_HSE;
+ 900              		.loc 1 166 3 is_stmt 1 view .LVU238
+ 166:Core/Src/main.c ****   RCC_OscInitStruct.PLL.PLLSource   = RCC_PLLSOURCE_HSE;
+ 901              		.loc 1 166 37 is_stmt 0 view .LVU239
+ 902 0028 0222     		movs	r2, #2
+ 903 002a 0D92     		str	r2, [sp, #52]
+ 167:Core/Src/main.c ****   RCC_OscInitStruct.PLL.PLLMUL      = RCC_PLL_MUL9;
+ 904              		.loc 1 167 3 is_stmt 1 view .LVU240
+ 167:Core/Src/main.c ****   RCC_OscInitStruct.PLL.PLLMUL      = RCC_PLL_MUL9;
+ 905              		.loc 1 167 37 is_stmt 0 view .LVU241
+ 906 002c 0E93     		str	r3, [sp, #56]
+ 168:Core/Src/main.c ****   if (HAL_RCC_OscConfig(&RCC_OscInitStruct) != HAL_OK) { Error_Handler(); }
+ 907              		.loc 1 168 3 is_stmt 1 view .LVU242
+ 168:Core/Src/main.c ****   if (HAL_RCC_OscConfig(&RCC_OscInitStruct) != HAL_OK) { Error_Handler(); }
+ 908              		.loc 1 168 37 is_stmt 0 view .LVU243
+ 909 002e 4FF4E013 		mov	r3, #1835008
+ 910 0032 0F93     		str	r3, [sp, #60]
+ 169:Core/Src/main.c **** 
+ 911              		.loc 1 169 3 is_stmt 1 view .LVU244
+ 169:Core/Src/main.c **** 
+ 912              		.loc 1 169 7 is_stmt 0 view .LVU245
+ 913 0034 2046     		mov	r0, r4
+ 914 0036 FFF7FEFF 		bl	HAL_RCC_OscConfig
+ 915              	.LVL46:
+ 169:Core/Src/main.c **** 
+ 916              		.loc 1 169 6 discriminator 1 view .LVU246
+ 917 003a 78B9     		cbnz	r0, .L59
+ 171:Core/Src/main.c ****                                    | RCC_CLOCKTYPE_PCLK1 | RCC_CLOCKTYPE_PCLK2;
+ 918              		.loc 1 171 3 is_stmt 1 view .LVU247
+ 171:Core/Src/main.c ****                                    | RCC_CLOCKTYPE_PCLK1 | RCC_CLOCKTYPE_PCLK2;
+ 919              		.loc 1 171 36 is_stmt 0 view .LVU248
+ 920 003c 0F23     		movs	r3, #15
+ 921 003e 0193     		str	r3, [sp, #4]
+ 173:Core/Src/main.c ****   RCC_ClkInitStruct.AHBCLKDivider  = RCC_SYSCLK_DIV1;
+ 922              		.loc 1 173 3 is_stmt 1 view .LVU249
+ 173:Core/Src/main.c ****   RCC_ClkInitStruct.AHBCLKDivider  = RCC_SYSCLK_DIV1;
+ 923              		.loc 1 173 36 is_stmt 0 view .LVU250
+ 924 0040 0221     		movs	r1, #2
+ 925 0042 0291     		str	r1, [sp, #8]
+ 174:Core/Src/main.c ****   RCC_ClkInitStruct.APB1CLKDivider = RCC_HCLK_DIV2;
+ 926              		.loc 1 174 3 is_stmt 1 view .LVU251
+ 174:Core/Src/main.c ****   RCC_ClkInitStruct.APB1CLKDivider = RCC_HCLK_DIV2;
+ 927              		.loc 1 174 36 is_stmt 0 view .LVU252
+ 928 0044 0023     		movs	r3, #0
+ 929 0046 0393     		str	r3, [sp, #12]
+ 175:Core/Src/main.c ****   RCC_ClkInitStruct.APB2CLKDivider = RCC_HCLK_DIV1;
+ 930              		.loc 1 175 3 is_stmt 1 view .LVU253
+ 175:Core/Src/main.c ****   RCC_ClkInitStruct.APB2CLKDivider = RCC_HCLK_DIV1;
+ 931              		.loc 1 175 36 is_stmt 0 view .LVU254
+ 932 0048 4FF48062 		mov	r2, #1024
+ 933 004c 0492     		str	r2, [sp, #16]
+ARM GAS  C:\Users\BURA~1\AppData\Local\Temp\ccXPM90S.s 			page 30
+
+
+ 176:Core/Src/main.c ****   if (HAL_RCC_ClockConfig(&RCC_ClkInitStruct, FLASH_LATENCY_2) != HAL_OK) { Error_Handler(); }
+ 934              		.loc 1 176 3 is_stmt 1 view .LVU255
+ 176:Core/Src/main.c ****   if (HAL_RCC_ClockConfig(&RCC_ClkInitStruct, FLASH_LATENCY_2) != HAL_OK) { Error_Handler(); }
+ 935              		.loc 1 176 36 is_stmt 0 view .LVU256
+ 936 004e 0593     		str	r3, [sp, #20]
+ 177:Core/Src/main.c **** }
+ 937              		.loc 1 177 3 is_stmt 1 view .LVU257
+ 177:Core/Src/main.c **** }
+ 938              		.loc 1 177 7 is_stmt 0 view .LVU258
+ 939 0050 01A8     		add	r0, sp, #4
+ 940 0052 FFF7FEFF 		bl	HAL_RCC_ClockConfig
+ 941              	.LVL47:
+ 177:Core/Src/main.c **** }
+ 942              		.loc 1 177 6 discriminator 1 view .LVU259
+ 943 0056 18B9     		cbnz	r0, .L60
+ 178:Core/Src/main.c **** 
+ 944              		.loc 1 178 1 view .LVU260
+ 945 0058 10B0     		add	sp, sp, #64
+ 946              	.LCFI20:
+ 947              		.cfi_remember_state
+ 948              		.cfi_def_cfa_offset 8
+ 949              		@ sp needed
+ 950 005a 10BD     		pop	{r4, pc}
+ 951              	.L59:
+ 952              	.LCFI21:
+ 953              		.cfi_restore_state
+ 169:Core/Src/main.c **** 
+ 954              		.loc 1 169 58 is_stmt 1 discriminator 1 view .LVU261
+ 955 005c FFF7FEFF 		bl	Error_Handler
+ 956              	.LVL48:
+ 957              	.L60:
+ 177:Core/Src/main.c **** }
+ 958              		.loc 1 177 77 discriminator 1 view .LVU262
+ 959 0060 FFF7FEFF 		bl	Error_Handler
+ 960              	.LVL49:
+ 961              		.cfi_endproc
+ 962              	.LFE66:
+ 964              		.section	.text.main,"ax",%progbits
+ 965              		.align	1
+ 966              		.global	main
+ 967              		.syntax unified
+ 968              		.thumb
+ 969              		.thumb_func
+ 971              	main:
+ 972              	.LFB65:
+  59:Core/Src/main.c ****   /* USER CODE BEGIN 1 */
+ 973              		.loc 1 59 1 view -0
+ 974              		.cfi_startproc
+ 975              		@ args = 0, pretend = 0, frame = 0
+ 976              		@ frame_needed = 0, uses_anonymous_args = 0
+ 977 0000 70B5     		push	{r4, r5, r6, lr}
+ 978              	.LCFI22:
+ 979              		.cfi_def_cfa_offset 16
+ 980              		.cfi_offset 4, -16
+ 981              		.cfi_offset 5, -12
+ 982              		.cfi_offset 6, -8
+ 983              		.cfi_offset 14, -4
+ARM GAS  C:\Users\BURA~1\AppData\Local\Temp\ccXPM90S.s 			page 31
+
+
+  63:Core/Src/main.c **** 
+ 984              		.loc 1 63 3 view .LVU264
+ 985 0002 FFF7FEFF 		bl	HAL_Init
+ 986              	.LVL50:
+  68:Core/Src/main.c **** 
+ 987              		.loc 1 68 3 view .LVU265
+ 988 0006 FFF7FEFF 		bl	SystemClock_Config
+ 989              	.LVL51:
+  73:Core/Src/main.c ****   MX_TIM2_Init();
+ 990              		.loc 1 73 3 view .LVU266
+ 991 000a FFF7FEFF 		bl	MX_GPIO_Init
+ 992              	.LVL52:
+  74:Core/Src/main.c ****   MX_TIM3_Init();
+ 993              		.loc 1 74 3 view .LVU267
+ 994 000e FFF7FEFF 		bl	MX_TIM2_Init
+ 995              	.LVL53:
+  75:Core/Src/main.c **** 
+ 996              		.loc 1 75 3 view .LVU268
+ 997 0012 FFF7FEFF 		bl	MX_TIM3_Init
+ 998              	.LVL54:
+  80:Core/Src/main.c **** 
+ 999              		.loc 1 80 3 view .LVU269
+  80:Core/Src/main.c **** 
+ 1000              		.loc 1 80 17 is_stmt 0 view .LVU270
+ 1001 0016 FFF7FEFF 		bl	Flash_ReadBlinkCount
+ 1002              	.LVL55:
+  80:Core/Src/main.c **** 
+ 1003              		.loc 1 80 15 discriminator 1 view .LVU271
+ 1004 001a 2A4B     		ldr	r3, .L76
+ 1005 001c 1870     		strb	r0, [r3]
+ 1006              	.LBB18:
+  84:Core/Src/main.c ****     uint8_t  btn_held = 1;
+ 1007              		.loc 1 84 5 is_stmt 1 view .LVU272
+  84:Core/Src/main.c ****     uint8_t  btn_held = 1;
+ 1008              		.loc 1 84 25 is_stmt 0 view .LVU273
+ 1009 001e FFF7FEFF 		bl	HAL_GetTick
+ 1010              	.LVL56:
+ 1011 0022 0446     		mov	r4, r0
+ 1012              	.LVL57:
+  85:Core/Src/main.c ****     while (HAL_GetTick() - t_start < FACTORY_RESET_MS)
+ 1013              		.loc 1 85 5 is_stmt 1 view .LVU274
+  86:Core/Src/main.c ****     {
+ 1014              		.loc 1 86 5 view .LVU275
+ 1015              	.L62:
+  86:Core/Src/main.c ****     {
+ 1016              		.loc 1 86 36 view .LVU276
+  86:Core/Src/main.c ****     {
+ 1017              		.loc 1 86 12 is_stmt 0 view .LVU277
+ 1018 0024 FFF7FEFF 		bl	HAL_GetTick
+ 1019              	.LVL58:
+  86:Core/Src/main.c ****     {
+ 1020              		.loc 1 86 26 discriminator 1 view .LVU278
+ 1021 0028 001B     		subs	r0, r0, r4
+  86:Core/Src/main.c ****     {
+ 1022              		.loc 1 86 36 discriminator 1 view .LVU279
+ 1023 002a 40F6B733 		movw	r3, #2999
+ 1024 002e 9842     		cmp	r0, r3
+ARM GAS  C:\Users\BURA~1\AppData\Local\Temp\ccXPM90S.s 			page 32
+
+
+ 1025 0030 07D8     		bhi	.L73
+  88:Core/Src/main.c ****       {
+ 1026              		.loc 1 88 7 is_stmt 1 view .LVU280
+  88:Core/Src/main.c ****       {
+ 1027              		.loc 1 88 11 is_stmt 0 view .LVU281
+ 1028 0032 0121     		movs	r1, #1
+ 1029 0034 2448     		ldr	r0, .L76+4
+ 1030 0036 FFF7FEFF 		bl	HAL_GPIO_ReadPin
+ 1031              	.LVL59:
+  88:Core/Src/main.c ****       {
+ 1032              		.loc 1 88 10 discriminator 1 view .LVU282
+ 1033 003a 0128     		cmp	r0, #1
+ 1034 003c F2D1     		bne	.L62
+  90:Core/Src/main.c ****         break;
+ 1035              		.loc 1 90 18 view .LVU283
+ 1036 003e 0023     		movs	r3, #0
+ 1037 0040 00E0     		b	.L63
+ 1038              	.L73:
+  85:Core/Src/main.c ****     while (HAL_GetTick() - t_start < FACTORY_RESET_MS)
+ 1039              		.loc 1 85 14 view .LVU284
+ 1040 0042 0123     		movs	r3, #1
+ 1041              	.L63:
+ 1042              	.LVL60:
+  94:Core/Src/main.c ****     {
+ 1043              		.loc 1 94 5 is_stmt 1 view .LVU285
+  94:Core/Src/main.c ****     {
+ 1044              		.loc 1 94 8 is_stmt 0 view .LVU286
+ 1045 0044 2BB9     		cbnz	r3, .L74
+ 1046              	.LVL61:
+ 1047              	.L65:
+  94:Core/Src/main.c ****     {
+ 1048              		.loc 1 94 8 view .LVU287
+ 1049              	.LBE18:
+ 101:Core/Src/main.c **** 
+ 1050              		.loc 1 101 3 is_stmt 1 view .LVU288
+ 1051 0046 2148     		ldr	r0, .L76+8
+ 1052 0048 FFF7FEFF 		bl	HAL_TIM_Base_Start_IT
+ 1053              	.LVL62:
+ 1054              	.LBB19:
+ 107:Core/Src/main.c ****     uint32_t btn_down_ms = 0;
+ 1055              		.loc 1 107 5 view .LVU289
+ 108:Core/Src/main.c **** 
+ 1056              		.loc 1 108 5 view .LVU290
+ 108:Core/Src/main.c **** 
+ 1057              		.loc 1 108 14 is_stmt 0 view .LVU291
+ 1058 004c 0026     		movs	r6, #0
+ 107:Core/Src/main.c ****     uint32_t btn_down_ms = 0;
+ 1059              		.loc 1 107 14 view .LVU292
+ 1060 004e 0125     		movs	r5, #1
+ 1061 0050 1FE0     		b	.L69
+ 1062              	.LVL63:
+ 1063              	.L74:
+ 107:Core/Src/main.c ****     uint32_t btn_down_ms = 0;
+ 1064              		.loc 1 107 14 view .LVU293
+ 1065              	.LBE19:
+ 1066              	.LBB27:
+  94:Core/Src/main.c ****     {
+ARM GAS  C:\Users\BURA~1\AppData\Local\Temp\ccXPM90S.s 			page 33
+
+
+ 1067              		.loc 1 94 22 discriminator 1 view .LVU294
+ 1068 0052 0121     		movs	r1, #1
+ 1069 0054 1C48     		ldr	r0, .L76+4
+ 1070 0056 FFF7FEFF 		bl	HAL_GPIO_ReadPin
+ 1071              	.LVL64:
+  94:Core/Src/main.c ****     {
+ 1072              		.loc 1 94 18 discriminator 1 view .LVU295
+ 1073 005a 0028     		cmp	r0, #0
+ 1074 005c F3D1     		bne	.L65
+  96:Core/Src/main.c ****     }
+ 1075              		.loc 1 96 7 is_stmt 1 view .LVU296
+ 1076 005e FFF7FEFF 		bl	FactoryReset
+ 1077              	.LVL65:
+ 1078 0062 F0E7     		b	.L65
+ 1079              	.LVL66:
+ 1080              	.L75:
+  96:Core/Src/main.c ****     }
+ 1081              		.loc 1 96 7 is_stmt 0 view .LVU297
+ 1082              	.LBE27:
+ 1083              	.LBB28:
+ 1084              	.LBB20:
+ 115:Core/Src/main.c ****       {
+ 1085              		.loc 1 115 36 discriminator 1 view .LVU298
+ 1086 0064 E0B9     		cbnz	r0, .L66
+ 117:Core/Src/main.c ****       }
+ 1087              		.loc 1 117 9 is_stmt 1 view .LVU299
+ 117:Core/Src/main.c ****       }
+ 1088              		.loc 1 117 23 is_stmt 0 view .LVU300
+ 1089 0066 FFF7FEFF 		bl	HAL_GetTick
+ 1090              	.LVL67:
+ 117:Core/Src/main.c ****       }
+ 1091              		.loc 1 117 23 view .LVU301
+ 1092 006a 0646     		mov	r6, r0
+ 1093              	.LVL68:
+ 117:Core/Src/main.c ****       }
+ 1094              		.loc 1 117 23 view .LVU302
+ 1095 006c 18E0     		b	.L66
+ 1096              	.LVL69:
+ 1097              	.L71:
+ 1098              	.LBB21:
+ 1099              	.LBB22:
+ 127:Core/Src/main.c ****                               ? BLINK_COUNT_MIN
+ 1100              		.loc 1 127 19 discriminator 2 view .LVU303
+ 1101 006e 0423     		movs	r3, #4
+ 1102              	.L68:
+ 1103              	.LVL70:
+ 130:Core/Src/main.c **** 
+ 1104              		.loc 1 130 11 is_stmt 1 view .LVU304
+ 130:Core/Src/main.c **** 
+ 1105              		.loc 1 130 23 is_stmt 0 view .LVU305
+ 1106 0070 144A     		ldr	r2, .L76
+ 1107 0072 1370     		strb	r3, [r2]
+ 133:Core/Src/main.c **** 
+ 1108              		.loc 1 133 11 is_stmt 1 view .LVU306
+ 1109 0074 1078     		ldrb	r0, [r2]	@ zero_extendqisi2
+ 1110              	.LVL71:
+ 133:Core/Src/main.c **** 
+ARM GAS  C:\Users\BURA~1\AppData\Local\Temp\ccXPM90S.s 			page 34
+
+
+ 1111              		.loc 1 133 11 is_stmt 0 view .LVU307
+ 1112 0076 FFF7FEFF 		bl	Flash_WriteBlinkCount
+ 1113              	.LVL72:
+ 136:Core/Src/main.c ****         }
+ 1114              		.loc 1 136 11 is_stmt 1 view .LVU308
+ 136:Core/Src/main.c ****         }
+ 1115              		.loc 1 136 23 is_stmt 0 view .LVU309
+ 1116 007a 154B     		ldr	r3, .L76+12
+ 1117 007c 0022     		movs	r2, #0
+ 1118 007e 1A70     		strb	r2, [r3]
+ 1119              	.LVL73:
+ 1120              	.L67:
+ 136:Core/Src/main.c ****         }
+ 1121              		.loc 1 136 23 view .LVU310
+ 1122              	.LBE22:
+ 1123              	.LBE21:
+ 140:Core/Src/main.c **** 
+ 1124              		.loc 1 140 7 is_stmt 1 view .LVU311
+ 143:Core/Src/main.c **** 
+ 1125              		.loc 1 143 7 view .LVU312
+ 1126 0080 0022     		movs	r2, #0
+ 1127 0082 0221     		movs	r1, #2
+ 1128 0084 1048     		ldr	r0, .L76+4
+ 1129 0086 FFF7FEFF 		bl	HAL_GPIO_WritePin
+ 1130              	.LVL74:
+ 145:Core/Src/main.c ****     /* USER CODE END WHILE */
+ 1131              		.loc 1 145 7 view .LVU313
+ 1132 008a 0A20     		movs	r0, #10
+ 1133 008c FFF7FEFF 		bl	HAL_Delay
+ 1134              	.LVL75:
+ 1135              	.LBE20:
+ 110:Core/Src/main.c ****     {
+ 1136              		.loc 1 110 11 view .LVU314
+ 1137              	.LBB25:
+ 140:Core/Src/main.c **** 
+ 1138              		.loc 1 140 16 is_stmt 0 view .LVU315
+ 1139 0090 2546     		mov	r5, r4
+ 1140              	.LVL76:
+ 1141              	.L69:
+ 140:Core/Src/main.c **** 
+ 1142              		.loc 1 140 16 view .LVU316
+ 1143              	.LBE25:
+ 110:Core/Src/main.c ****     {
+ 1144              		.loc 1 110 5 is_stmt 1 view .LVU317
+ 1145              	.LBB26:
+ 112:Core/Src/main.c **** 
+ 1146              		.loc 1 112 7 view .LVU318
+ 112:Core/Src/main.c **** 
+ 1147              		.loc 1 112 25 is_stmt 0 view .LVU319
+ 1148 0092 0121     		movs	r1, #1
+ 1149 0094 0C48     		ldr	r0, .L76+4
+ 1150 0096 FFF7FEFF 		bl	HAL_GPIO_ReadPin
+ 1151              	.LVL77:
+ 1152 009a 0446     		mov	r4, r0
+ 1153              	.LVL78:
+ 115:Core/Src/main.c ****       {
+ 1154              		.loc 1 115 7 is_stmt 1 view .LVU320
+ARM GAS  C:\Users\BURA~1\AppData\Local\Temp\ccXPM90S.s 			page 35
+
+
+ 115:Core/Src/main.c ****       {
+ 1155              		.loc 1 115 10 is_stmt 0 view .LVU321
+ 1156 009c 012D     		cmp	r5, #1
+ 1157 009e E1D0     		beq	.L75
+ 1158              	.LVL79:
+ 1159              	.L66:
+ 121:Core/Src/main.c ****       {
+ 1160              		.loc 1 121 7 is_stmt 1 view .LVU322
+ 121:Core/Src/main.c ****       {
+ 1161              		.loc 1 121 10 is_stmt 0 view .LVU323
+ 1162 00a0 002D     		cmp	r5, #0
+ 1163 00a2 EDD1     		bne	.L67
+ 121:Core/Src/main.c ****       {
+ 1164              		.loc 1 121 38 discriminator 1 view .LVU324
+ 1165 00a4 012C     		cmp	r4, #1
+ 1166 00a6 EBD1     		bne	.L67
+ 1167              	.LBB24:
+ 123:Core/Src/main.c ****         if (held >= DEBOUNCE_MS)
+ 1168              		.loc 1 123 9 is_stmt 1 view .LVU325
+ 123:Core/Src/main.c ****         if (held >= DEBOUNCE_MS)
+ 1169              		.loc 1 123 25 is_stmt 0 view .LVU326
+ 1170 00a8 FFF7FEFF 		bl	HAL_GetTick
+ 1171              	.LVL80:
+ 123:Core/Src/main.c ****         if (held >= DEBOUNCE_MS)
+ 1172              		.loc 1 123 18 discriminator 1 view .LVU327
+ 1173 00ac 831B     		subs	r3, r0, r6
+ 1174              	.LVL81:
+ 124:Core/Src/main.c ****         {
+ 1175              		.loc 1 124 9 is_stmt 1 view .LVU328
+ 124:Core/Src/main.c ****         {
+ 1176              		.loc 1 124 12 is_stmt 0 view .LVU329
+ 1177 00ae 312B     		cmp	r3, #49
+ 1178 00b0 E6D9     		bls	.L67
+ 1179              	.LBB23:
+ 127:Core/Src/main.c ****                               ? BLINK_COUNT_MIN
+ 1180              		.loc 1 127 11 is_stmt 1 view .LVU330
+ 127:Core/Src/main.c ****                               ? BLINK_COUNT_MIN
+ 1181              		.loc 1 127 42 is_stmt 0 view .LVU331
+ 1182 00b2 044B     		ldr	r3, .L76
+ 1183              	.LVL82:
+ 127:Core/Src/main.c ****                               ? BLINK_COUNT_MIN
+ 1184              		.loc 1 127 42 view .LVU332
+ 1185 00b4 1B78     		ldrb	r3, [r3]	@ zero_extendqisi2
+ 127:Core/Src/main.c ****                               ? BLINK_COUNT_MIN
+ 1186              		.loc 1 127 19 view .LVU333
+ 1187 00b6 062B     		cmp	r3, #6
+ 1188 00b8 D9D8     		bhi	.L71
+ 129:Core/Src/main.c ****           blink_count = new_val;
+ 1189              		.loc 1 129 46 view .LVU334
+ 1190 00ba 024B     		ldr	r3, .L76
+ 1191 00bc 1B78     		ldrb	r3, [r3]	@ zero_extendqisi2
+ 127:Core/Src/main.c ****                               ? BLINK_COUNT_MIN
+ 1192              		.loc 1 127 19 discriminator 1 view .LVU335
+ 1193 00be 0133     		adds	r3, r3, #1
+ 1194 00c0 DBB2     		uxtb	r3, r3
+ 1195 00c2 D5E7     		b	.L68
+ 1196              	.L77:
+ARM GAS  C:\Users\BURA~1\AppData\Local\Temp\ccXPM90S.s 			page 36
+
+
+ 1197              		.align	2
+ 1198              	.L76:
+ 1199 00c4 00000000 		.word	blink_count
+ 1200 00c8 00080140 		.word	1073809408
+ 1201 00cc 00000000 		.word	htim2
+ 1202 00d0 00000000 		.word	blink_index
+ 1203              	.LBE23:
+ 1204              	.LBE24:
+ 1205              	.LBE26:
+ 1206              	.LBE28:
+ 1207              		.cfi_endproc
+ 1208              	.LFE65:
+ 1210              		.section	.bss.off_count,"aw",%nobits
+ 1213              	off_count:
+ 1214 0000 00       		.space	1
+ 1215              		.section	.bss.led_state,"aw",%nobits
+ 1218              	led_state:
+ 1219 0000 00       		.space	1
+ 1220              		.section	.bss.blink_index,"aw",%nobits
+ 1223              	blink_index:
+ 1224 0000 00       		.space	1
+ 1225              		.section	.data.blink_count,"aw"
+ 1228              	blink_count:
+ 1229 0000 04       		.byte	4
+ 1230              		.global	htim3
+ 1231              		.section	.bss.htim3,"aw",%nobits
+ 1232              		.align	2
+ 1235              	htim3:
+ 1236 0000 00000000 		.space	72
+ 1236      00000000 
+ 1236      00000000 
+ 1236      00000000 
+ 1236      00000000 
+ 1237              		.global	htim2
+ 1238              		.section	.bss.htim2,"aw",%nobits
+ 1239              		.align	2
+ 1242              	htim2:
+ 1243 0000 00000000 		.space	72
+ 1243      00000000 
+ 1243      00000000 
+ 1243      00000000 
+ 1243      00000000 
+ 1244              		.text
+ 1245              	.Letext0:
+ 1246              		.file 3 "Drivers/CMSIS/Device/ST/STM32F1xx/Include/stm32f103xb.h"
+ 1247              		.file 4 "C:/ST/STM32CubeCLT_1.21.0/GNU-tools-for-STM32/bin/../lib/gcc/arm-none-eabi/14.3.1/../../.
+ 1248              		.file 5 "C:/ST/STM32CubeCLT_1.21.0/GNU-tools-for-STM32/bin/../lib/gcc/arm-none-eabi/14.3.1/../../.
+ 1249              		.file 6 "Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal_def.h"
+ 1250              		.file 7 "Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal_rcc.h"
+ 1251              		.file 8 "Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal_rcc_ex.h"
+ 1252              		.file 9 "Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal_gpio.h"
+ 1253              		.file 10 "Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal_dma.h"
+ 1254              		.file 11 "Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal_flash_ex.h"
+ 1255              		.file 12 "Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal_tim.h"
+ 1256              		.file 13 "Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal_flash.h"
+ 1257              		.file 14 "Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal_cortex.h"
+ 1258              		.file 15 "Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal_tim_ex.h"
+ARM GAS  C:\Users\BURA~1\AppData\Local\Temp\ccXPM90S.s 			page 37
+
+
+ 1259              		.file 16 "Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal.h"
+ 1260              		.file 17 "<built-in>"
+ARM GAS  C:\Users\BURA~1\AppData\Local\Temp\ccXPM90S.s 			page 38
+
+
+DEFINED SYMBOLS
+                            *ABS*:00000000 main.c
+C:\Users\BURA~1\AppData\Local\Temp\ccXPM90S.s:19     .text.MX_GPIO_Init:00000000 $t
+C:\Users\BURA~1\AppData\Local\Temp\ccXPM90S.s:24     .text.MX_GPIO_Init:00000000 MX_GPIO_Init
+C:\Users\BURA~1\AppData\Local\Temp\ccXPM90S.s:171    .text.MX_GPIO_Init:000000ac $d
+C:\Users\BURA~1\AppData\Local\Temp\ccXPM90S.s:178    .text.TIM2_IRQHandler:00000000 $t
+C:\Users\BURA~1\AppData\Local\Temp\ccXPM90S.s:184    .text.TIM2_IRQHandler:00000000 TIM2_IRQHandler
+C:\Users\BURA~1\AppData\Local\Temp\ccXPM90S.s:204    .text.TIM2_IRQHandler:0000000c $d
+C:\Users\BURA~1\AppData\Local\Temp\ccXPM90S.s:1242   .bss.htim2:00000000 htim2
+C:\Users\BURA~1\AppData\Local\Temp\ccXPM90S.s:209    .text.HAL_TIM_PeriodElapsedCallback:00000000 $t
+C:\Users\BURA~1\AppData\Local\Temp\ccXPM90S.s:215    .text.HAL_TIM_PeriodElapsedCallback:00000000 HAL_TIM_PeriodElapsedCallback
+C:\Users\BURA~1\AppData\Local\Temp\ccXPM90S.s:355    .text.HAL_TIM_PeriodElapsedCallback:00000090 $d
+C:\Users\BURA~1\AppData\Local\Temp\ccXPM90S.s:1218   .bss.led_state:00000000 led_state
+C:\Users\BURA~1\AppData\Local\Temp\ccXPM90S.s:1223   .bss.blink_index:00000000 blink_index
+C:\Users\BURA~1\AppData\Local\Temp\ccXPM90S.s:1228   .data.blink_count:00000000 blink_count
+C:\Users\BURA~1\AppData\Local\Temp\ccXPM90S.s:1213   .bss.off_count:00000000 off_count
+C:\Users\BURA~1\AppData\Local\Temp\ccXPM90S.s:364    .text.Flash_WriteBlinkCount:00000000 $t
+C:\Users\BURA~1\AppData\Local\Temp\ccXPM90S.s:370    .text.Flash_WriteBlinkCount:00000000 Flash_WriteBlinkCount
+C:\Users\BURA~1\AppData\Local\Temp\ccXPM90S.s:464    .text.Flash_WriteBlinkCount:00000038 $d
+C:\Users\BURA~1\AppData\Local\Temp\ccXPM90S.s:469    .text.Flash_ReadBlinkCount:00000000 $t
+C:\Users\BURA~1\AppData\Local\Temp\ccXPM90S.s:475    .text.Flash_ReadBlinkCount:00000000 Flash_ReadBlinkCount
+C:\Users\BURA~1\AppData\Local\Temp\ccXPM90S.s:521    .text.Flash_ReadBlinkCount:00000020 $d
+C:\Users\BURA~1\AppData\Local\Temp\ccXPM90S.s:526    .text.FactoryReset:00000000 $t
+C:\Users\BURA~1\AppData\Local\Temp\ccXPM90S.s:532    .text.FactoryReset:00000000 FactoryReset
+C:\Users\BURA~1\AppData\Local\Temp\ccXPM90S.s:569    .text.FactoryReset:0000001c $d
+C:\Users\BURA~1\AppData\Local\Temp\ccXPM90S.s:577    .text.Error_Handler:00000000 $t
+C:\Users\BURA~1\AppData\Local\Temp\ccXPM90S.s:583    .text.Error_Handler:00000000 Error_Handler
+C:\Users\BURA~1\AppData\Local\Temp\ccXPM90S.s:614    .text.MX_TIM2_Init:00000000 $t
+C:\Users\BURA~1\AppData\Local\Temp\ccXPM90S.s:619    .text.MX_TIM2_Init:00000000 MX_TIM2_Init
+C:\Users\BURA~1\AppData\Local\Temp\ccXPM90S.s:733    .text.MX_TIM2_Init:00000074 $d
+C:\Users\BURA~1\AppData\Local\Temp\ccXPM90S.s:738    .text.MX_TIM3_Init:00000000 $t
+C:\Users\BURA~1\AppData\Local\Temp\ccXPM90S.s:743    .text.MX_TIM3_Init:00000000 MX_TIM3_Init
+C:\Users\BURA~1\AppData\Local\Temp\ccXPM90S.s:846    .text.MX_TIM3_Init:00000060 $d
+C:\Users\BURA~1\AppData\Local\Temp\ccXPM90S.s:1235   .bss.htim3:00000000 htim3
+C:\Users\BURA~1\AppData\Local\Temp\ccXPM90S.s:852    .text.SystemClock_Config:00000000 $t
+C:\Users\BURA~1\AppData\Local\Temp\ccXPM90S.s:858    .text.SystemClock_Config:00000000 SystemClock_Config
+C:\Users\BURA~1\AppData\Local\Temp\ccXPM90S.s:965    .text.main:00000000 $t
+C:\Users\BURA~1\AppData\Local\Temp\ccXPM90S.s:971    .text.main:00000000 main
+C:\Users\BURA~1\AppData\Local\Temp\ccXPM90S.s:1199   .text.main:000000c4 $d
+C:\Users\BURA~1\AppData\Local\Temp\ccXPM90S.s:1214   .bss.off_count:00000000 $d
+C:\Users\BURA~1\AppData\Local\Temp\ccXPM90S.s:1219   .bss.led_state:00000000 $d
+C:\Users\BURA~1\AppData\Local\Temp\ccXPM90S.s:1224   .bss.blink_index:00000000 $d
+C:\Users\BURA~1\AppData\Local\Temp\ccXPM90S.s:1232   .bss.htim3:00000000 $d
+C:\Users\BURA~1\AppData\Local\Temp\ccXPM90S.s:1239   .bss.htim2:00000000 $d
+
+UNDEFINED SYMBOLS
+HAL_GPIO_WritePin
+HAL_GPIO_Init
+HAL_TIM_IRQHandler
+HAL_FLASH_Unlock
+HAL_FLASHEx_Erase
+HAL_FLASH_Program
+HAL_FLASH_Lock
+HAL_TIM_Base_Init
+HAL_TIM_ConfigClockSource
+HAL_TIMEx_MasterConfigSynchronization
+HAL_NVIC_SetPriority
+ARM GAS  C:\Users\BURA~1\AppData\Local\Temp\ccXPM90S.s 			page 39
+
+
+HAL_NVIC_EnableIRQ
+memset
+HAL_RCC_OscConfig
+HAL_RCC_ClockConfig
+HAL_Init
+HAL_GetTick
+HAL_GPIO_ReadPin
+HAL_TIM_Base_Start_IT
+HAL_Delay
